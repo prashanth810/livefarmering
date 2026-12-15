@@ -25,6 +25,7 @@ import { addtocart, getcartitems, removetocart } from "../../redux/Slices/Addtoc
 import { fetchprofilebyid, handlefetchprofileinfo } from "../../redux/Slices/AuthSlice";
 import { showErrorToast, showSuccessToast } from "../../components/Toast";
 import FeedbackModal from "../../reusables/FeedbackModal";
+import Productloader from "../../reusables/Productloader";
 import { clearfeedbacks, createfeedback, getfeedbacks, editfeedback, removefeedback } from "../../redux/Slices/FeedbackSlice";
 import { FiEdit2, FiTrash2 } from "react-icons/fi";
 import DeleteConfirmModal from "../../reusables/DeleteConfirmModal";
@@ -380,7 +381,7 @@ const ProductDetails = () => {
     }, []);
 
     if (singleloading) {
-        return <main className="min-h-screen px-6 py-16 text-center text-gray-500">Loading product...</main>;
+        return <Productloader detail />;
     }
 
     if (singleerror || !product) {
