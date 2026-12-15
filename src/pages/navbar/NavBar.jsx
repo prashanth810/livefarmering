@@ -84,14 +84,17 @@ const SearchField = ({ value, onChange, onSubmit, onSearchComplete, suggestions,
             />
             {!mobile && (
                 <>
-                    <span
-                        className="hidden shrink-0 items-center gap-1 px-2 text-[10px] text-gray-400 sm:flex"
-                        aria-hidden="true"
+                    <button
+                        type="button"
+                        onClick={() => inputRef.current?.focus()}
+                        aria-label="Focus search field (Alt plus S)"
+                        title="Focus search field (Alt+S)"
+                        className="hidden shrink-0 items-center gap-1 rounded px-2 py-1 text-[10px] text-gray-400 transition-colors hover:bg-gray-50 hover:text-gray-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-green-600 sm:flex"
                     >
                         <kbd className="rounded border border-gray-200 bg-gray-50 px-1 py-0.5 font-sans font-medium text-gray-500">Alt</kbd>
                         <span>+</span>
                         <kbd className="rounded border border-gray-200 bg-gray-50 px-1 py-0.5 font-sans font-medium text-gray-500">S</kbd>
-                    </span>
+                    </button>
                     <button
                         type="submit"
                         className="shrink-0 bg-green-600 px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-green-700"
@@ -194,20 +197,18 @@ const NavBar = ({ checkoutMode = false }) => {
     }, [dispatch, searchValue]);
 
     useEffect(() => {
-        if (!checkoutMode) return undefined;
-
         const focusSearch = (event) => {
             if (!event.altKey || event.ctrlKey || event.metaKey || event.key.toLowerCase() !== "s") return;
             event.preventDefault();
-            const searchRef = window.matchMedia("(min-width: 768px)").matches
-                ? desktopSearchRef
-                : mobileSearchRef;
-            searchRef.current?.focus();
+            const visibleSearch = [desktopSearchRef, mobileSearchRef].find(
+                (searchRef) => searchRef.current?.getClientRects().length
+            );
+            visibleSearch?.current?.focus();
         };
 
         window.addEventListener("keydown", focusSearch);
         return () => window.removeEventListener("keydown", focusSearch);
-    }, [checkoutMode]);
+    }, []);
 
     useEffect(() => {
         if (token && !profiledata) {
