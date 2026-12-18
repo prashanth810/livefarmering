@@ -205,6 +205,8 @@ const ProductDetails = () => {
     }, [dispatch, productId]);
 
     useEffect(() => {
+        if (!token) return;
+
         const reviewerIds = [...new Set(feedbackdata
             .map(getReviewUserId)
             .filter(Boolean)
@@ -213,7 +215,7 @@ const ProductDetails = () => {
         reviewerIds.forEach((id) => {
             dispatch(fetchprofilebyid(id));
         });
-    }, [dispatch, feedbackdata]);
+    }, [dispatch, feedbackdata, token]);
 
     useEffect(() => {
         if (token && !userId && !profileLoading) {
@@ -811,7 +813,7 @@ const ProductDetails = () => {
                                 <button
                                     type="button"
                                     onClick={handleopenfeedback}
-                                    className="border border-[#FF6900] px-6 py-3 text-sm text-[#FF6900] md:ml-auto hover:bg-[#FF6900] hover:text-white duration-500 cursor-pointer"
+                                    className="border border-[#FF6900] px-6 py-3 text-sm text-[#00000] md:ml-auto hover:bg-[#FF6900] hover:text-white duration-500 cursor-pointer"
                                 >
                                     Write a Review
                                 </button>
