@@ -16,7 +16,7 @@ const SectionSkeleton = ({ children }) => (
     </section>
 );
 
-const AddressCardSkeleton = () => (
+export const AddressCardSkeleton = () => (
     <div className="rounded-md border border-gray-200 bg-white p-4">
         <div className="flex items-start gap-3">
             <div className="mt-0.5 h-4 w-4 shrink-0 animate-pulse rounded-full bg-gray-200" />

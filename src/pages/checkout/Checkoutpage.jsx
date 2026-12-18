@@ -17,7 +17,7 @@ import {
     updateaddress,
 } from "../../redux/Slices/AddressSlice";
 import DeleteConfirmModal from "../../reusables/DeleteConfirmModal";
-import CheckoutSkeleton from "../../reusables/CheckoutSkeleton";
+import CheckoutSkeleton, { AddressCardSkeleton } from "../../reusables/CheckoutSkeleton";
 
 // razor pay
 import { placeorder, verifypayment, cancelorder } from "../../redux/Slices/OrderSlice";
@@ -28,9 +28,9 @@ const TAX_RATE = 0.05;
 const MAX_ADDRESSES = 3;
 
 const deliveryOptions = [
-    { id: "free", label: "Free Delivery", price: 0, days: 3, note: "Estimated delivery in 2 - 3 business days." },
-    { id: "standard", label: "Standard Delivery", price: 19, days: 2, note: "Estimated delivery in 1 - 2 business days." },
-    { id: "express", label: "Express Delivery", price: 29, days: 1, note: "Next day delivery." },
+    { id: "express", label: "Express Delivery", price: 10, days: 1, note: "Next day delivery." },
+    { id: "free", label: "Modern Delivery", price: 0, days: 3, note: "Estimated delivery in 2 - 3 business days." },
+    { id: "standard", label: "Standard Delivery", price: 0, days: 2, note: "Estimated delivery in 1 - 2 business days." },
 ];
 
 const paymentOptions = [
@@ -47,6 +47,20 @@ const formatArrival = (days) => {
 };
 
 const capitalize = (text) => (text ? text.charAt(0).toUpperCase() + text.slice(1) : "");
+
+const normalizeWeight = (value) =>
+    String(value || "").toLowerCase().replace(/[\s_-]+/g, "").trim();
+
+const findVariant = (product, weight) => {
+    const variants = Array.isArray(product?.variants) ? product.variants : [];
+    if (!weight) return variants.length === 1 ? variants[0] : null;
+
+    const exact = variants.find((variant) => String(variant.weight) === String(weight));
+    if (exact) return exact;
+
+    const normalizedWeight = normalizeWeight(weight);
+    return variants.find((variant) => normalizeWeight(variant.weight) === normalizedWeight) || null;
+};
 
 const getErrorMessage = (error, fallback) =>
     typeof error === "string" ? error : error?.message || fallback;
@@ -82,16 +96,6 @@ const Section = ({ step, title, action, children }) => (
     </section>
 );
 
-const CardInput = ({ label, className = "", children }) => (
-    <div className={className}>
-        <label className="mb-1.5 block text-xs font-semibold text-gray-900">{label}</label>
-        {children}
-    </div>
-);
-
-const cardInputClass =
-    "w-full border border-transparent bg-white px-3 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:border-emerald-500 focus:outline-none";
-
 // ---------- page ----------
 const CheckoutPage = () => {
     const dispatch = useDispatch();
@@ -113,7 +117,6 @@ const CheckoutPage = () => {
     const [addressId, setAddressId] = useState(null);
     const [deliveryId, setDeliveryId] = useState("standard");
     const [placing, setPlacing] = useState(false);
-    const [card, setCard] = useState({ number: "", expiry: "", cvv: "", name: "" });
 
     const location = useLocation();
     const buyNow = location.state?.buyNow || null; // set by the Buy Now button
@@ -309,13 +312,14 @@ const CheckoutPage = () => {
                 const product = embeddedProduct._id
                     ? embeddedProduct
                     : productDetailsById[String(productId)] || {};
-                const variant = product.variants?.find((v) => v.weight === item.weight) || product.variants?.[0];
+                const variant = findVariant(product, item.weight ?? item.unit);
+                const canonicalWeight = variant?.weight || item.weight || item.unit || "";
 
                 return {
                     id: `${productId || index}-${item.weight || "unit"}`,
                     productId: String(productId),
                     name: item.name || product.name || "Product",
-                    unit: item.weight || item.unit || "",
+                    unit: canonicalWeight,
                     quantity: Number(item.quantity) || 1,
                     price: Number(item.selling_price ?? item.price ?? variant?.selling_price) || 0,
                     image: item.image || item.imageurl || item.thumbnail || product.thumbnail || product.images?.[0] || "",
@@ -331,31 +335,6 @@ const CheckoutPage = () => {
     const tax = Number((subtotal * TAX_RATE).toFixed(2));
     const total = Number((subtotal + shipping + tax).toFixed(2));
 
-    // ---- card field handlers ----
-    const handleCardChange = (event) => {
-        const { name, value } = event.target;
-        let next = value;
-
-        if (name === "number") {
-            next = value.replace(/\D/g, "").slice(0, 16).replace(/(.{4})/g, "$1 ").trim();
-        } else if (name === "expiry") {
-            const digits = value.replace(/\D/g, "").slice(0, 4);
-            next = digits.length > 2 ? `${digits.slice(0, 2)}/${digits.slice(2)}` : digits;
-        } else if (name === "cvv") {
-            next = value.replace(/\D/g, "").slice(0, 4);
-        }
-
-        setCard((prev) => ({ ...prev, [name]: next }));
-    };
-
-    const validateCard = () => {
-        if (card.number.replace(/\s/g, "").length !== 16) return "Enter a valid 16-digit card number";
-        if (!/^(0[1-9]|1[0-2])\/\d{2}$/.test(card.expiry)) return "Enter a valid expiry date (MM/YY)";
-        if (card.cvv.length < 3) return "Enter a valid CVV";
-        if (!card.name.trim()) return "Enter the name on the card";
-        return "";
-    };
-
     // Remove purchased lines from local state immediately, then persist removals via the cart API.
     const clearPurchasedFromCart = async () => {
         const purchasedCartItems = (Array.isArray(cartdata) ? cartdata : []).filter((cartItem) => {
@@ -366,7 +345,7 @@ const CheckoutPage = () => {
 
             return orderItems.some((orderedItem) =>
                 String(orderedItem.productId) === String(cartProductId) &&
-                String(orderedItem.unit ?? "") === String(cartWeight)
+                normalizeWeight(orderedItem.unit) === normalizeWeight(cartWeight)
             );
         });
 
@@ -566,7 +545,15 @@ const CheckoutPage = () => {
                             )}
 
                             {addressloading && addresses.length === 0 && (
-                                <p className="text-xs text-slate-400">Loading addresses...</p>
+                                <div
+                                    className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
+                                    aria-busy="true"
+                                    aria-label="Loading saved addresses"
+                                >
+                                    {[0, 1, 2].map((index) => (
+                                        <AddressCardSkeleton key={index} />
+                                    ))}
+                                </div>
                             )}
 
                             {addresserror && addresses.length === 0 && !addressloading && (
@@ -575,7 +562,8 @@ const CheckoutPage = () => {
                                 </p>
                             )}
 
-                            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                            {addresses.length > 0 && (
+                                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                                 {addresses.slice(0, MAX_ADDRESSES).map((address) => {
                                     const selected = selectedAddressId === address._id;
                                     return (
@@ -652,7 +640,8 @@ const CheckoutPage = () => {
                                         </div>
                                     );
                                 })}
-                            </div>
+                                </div>
+                            )}
 
                             {!canAddAddress && (
                                 <p className="text-[11px] text-slate-400">

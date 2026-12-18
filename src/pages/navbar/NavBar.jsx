@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import {
@@ -8,7 +8,6 @@ import {
     FiMenu,
     FiX,
     FiChevronDown,
-    FiTag,
     FiHeart,
     FiLogOut,
 } from "react-icons/fi";
@@ -24,7 +23,7 @@ const hideScrollbar = "[scrollbar-width:none] [-ms-overflow-style:none] [&::-web
 
 const SearchSuggestionLoader = () => (
     <div className="animate-pulse" aria-label="Loading product suggestions">
-        {Array.from({ length: 3 }).map((_, index) => (
+        {Array.from({ length: 10 }).map((_, index) => (
             <div
                 key={index}
                 className="flex items-center gap-3 border-b border-gray-100 px-4 py-3 last:border-b-0"
@@ -39,9 +38,10 @@ const SearchSuggestionLoader = () => (
     </div>
 );
 
-const SearchField = ({ value, onChange, onSubmit, onSearchComplete, suggestions, searchLoading, mobile = false }) => {
+const SearchField = ({ value, onChange, onSubmit, onSearchComplete, suggestions, searchLoading, inputRef, mobile = false }) => {
     const navigate = useNavigate();
     const showSuggestions = value.trim().length > 0;
+    const visibleSuggestions = Array.isArray(suggestions) ? suggestions.slice(0, 10) : [];
 
     const openResults = (query = value) => {
         const trimmedQuery = query.trim();
@@ -69,32 +69,46 @@ const SearchField = ({ value, onChange, onSubmit, onSearchComplete, suggestions,
                 onSubmit(event);
                 openResults();
             }}
-            className={`relative flex items-center overflow-visible border border-gray-300 bg-white ${mobile ? "mx-4 mb-3 rounded-full md:hidden" : "mx-auto hidden max-w-xl flex-1 md:flex"}`}
+            className={`relative flex items-center overflow-visible border border-gray-300 bg-white transition-colors focus-within:border-green-500 ${mobile ? "mx-4 mb-3 rounded-full md:hidden" : "mx-auto hidden max-w-xl flex-1 md:flex"}`}
         >
             <FiSearch className="ml-4 h-4 w-4 shrink-0 text-gray-400" />
             <input
                 type="text"
+                ref={inputRef}
                 value={value}
                 onChange={onChange}
                 placeholder={mobile ? "Search groceries..." : "Search for groceries, vegetables, meat..."}
                 className="w-full bg-transparent px-3 py-2.5 text-sm text-gray-700 placeholder:text-gray-400 focus:outline-none"
                 aria-label="Search products"
+                aria-keyshortcuts="Alt+S"
             />
             {!mobile && (
-                <button
-                    type="submit"
-                    className="shrink-0 bg-green-600 px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-green-700"
-                >
-                    Search
-                </button>
+                <>
+                    <button
+                        type="button"
+                        onClick={() => inputRef.current?.focus()}
+                        aria-label="Focus search field (Alt plus S)"
+                        title="Focus search field (Alt+S)"
+                        className="hidden shrink-0 items-center gap-1 rounded px-2 py-1 text-[10px] text-gray-400 transition-colors hover:bg-gray-50 hover:text-gray-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-green-600 sm:flex">
+                        <kbd className="rounded border border-gray-200 bg-gray-50 px-1 py-0.5 font-sans font-medium text-gray-500">Alt</kbd>
+                        <span>+</span>
+                        <kbd className="rounded border border-gray-200 bg-gray-50 px-1 py-0.5 font-sans font-medium text-gray-500">S</kbd>
+                    </button>
+                    <button
+                        type="submit"
+                        className="shrink-0 bg-green-600 px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-green-700"
+                    >
+                        Search
+                    </button>
+                </>
             )}
 
             {showSuggestions && (
-                <div className="absolute left-0 right-0 top-full z-[60] mt-1 overflow-hidden border border-gray-200 bg-white shadow-xl">
+                <div className="absolute left-0 right-0 top-full z-[60] mt-1 max-h-[70vh] overflow-y-auto border border-gray-200 bg-white shadow-xl">
                     {searchLoading ? (
                         <SearchSuggestionLoader />
-                    ) : suggestions.length > 0 ? (
-                        suggestions.map((product) => (
+                    ) : visibleSuggestions.length > 0 ? (
+                        visibleSuggestions.map((product) => (
                             <button
                                 key={product._id}
                                 type="button"
@@ -127,10 +141,12 @@ const SearchField = ({ value, onChange, onSubmit, onSearchComplete, suggestions,
     );
 };
 
-const NavBar = () => {
+const NavBar = ({ checkoutMode = false }) => {
     const [mobileOpen, setMobileOpen] = useState(false);
     const [searchValue, setSearchValue] = useState("");
     const [accountOpen, setAccountOpen] = useState(false);
+    const desktopSearchRef = useRef(null);
+    const mobileSearchRef = useRef(null);
     const dispatch = useDispatch();
     const navigate = useNavigate();
     const { profiledata, profileloading } = useSelector((state) => state.auth.profile);
@@ -160,7 +176,7 @@ const NavBar = () => {
 
     // click on a category -> go to /shop and select that category in the sidebar
     const handleCategoryClick = (category) => {
-        if (category.id) dispatch(setSelectedCategory(category.id));
+        dispatch(setSelectedCategory(category.id || null));
         window.scrollTo(0, 0);
     };
 
@@ -178,6 +194,20 @@ const NavBar = () => {
 
         return () => window.clearTimeout(timer);
     }, [dispatch, searchValue]);
+
+    useEffect(() => {
+        const focusSearch = (event) => {
+            if (!event.altKey || event.ctrlKey || event.metaKey || event.key.toLowerCase() !== "s") return;
+            event.preventDefault();
+            const visibleSearch = [desktopSearchRef, mobileSearchRef].find(
+                (searchRef) => searchRef.current?.getClientRects().length
+            );
+            visibleSearch?.current?.focus();
+        };
+
+        window.addEventListener("keydown", focusSearch);
+        return () => window.removeEventListener("keydown", focusSearch);
+    }, []);
 
     useEffect(() => {
         if (token && !profiledata) {
@@ -243,6 +273,7 @@ const NavBar = () => {
                     onSearchComplete={handleSearchComplete}
                     suggestions={searchproddata}
                     searchLoading={searchprodloading}
+                    inputRef={desktopSearchRef}
                 />
 
                 {/* Right actions - desktop */}
@@ -379,35 +410,36 @@ const NavBar = () => {
                 onSearchComplete={handleSearchComplete}
                 suggestions={searchproddata}
                 searchLoading={searchprodloading}
-                mobile
-            />
+                inputRef={mobileSearchRef}
+                mobile />
 
-            {/* Category row - desktop + mobile (swipe scroll, hidden scrollbar) */}
-            <div className="border-t border-gray-200">
-                <div
-                    className={`mx-auto flex max-w-[95%] items-center gap-6 overflow-x-auto px-4 py-3 sm:px-6 md:py-4 lg:px-8 ${hideScrollbar}`}
-                >
-                    {categories.slice(0, 10).map((category) => {
-                        const isActive = category.id
-                            ? pathname === "/shop" && selectedCategoryId === category.id
-                            : pathname === "/shop" && !selectedCategoryId;
-                        return (
-                            <Link
-                                key={category.label}
-                                to={category.href}
-                                onClick={() => handleCategoryClick(category)}
-                                className={`flex shrink-0 items-center gap-2 whitespace-nowrap text-sm font-medium transition-colors ${isActive
-                                    ? "text-green-700"
-                                    : "text-gray-700 hover:text-green-600"
-                                    }`}
-                            >
-                                {category.hasIcon && <MdOutlineGridView className="h-4 w-4" />}
-                                {category.label}
-                            </Link>
-                        );
-                    })}
+            {!checkoutMode && (
+                <div className="border-t border-gray-200">
+                    <nav
+                        aria-label="Product categories"
+                        className={`mx-auto flex max-w-[95%] items-center gap-6 overflow-x-auto px-4 py-3 sm:px-6 md:py-4 lg:px-8 ${hideScrollbar}`}>
+                        {categories.slice(0, 10).map((category) => {
+                            const isActive = category.id
+                                ? pathname === "/shop" && selectedCategoryId === category.id
+                                : pathname === "/shop" && !selectedCategoryId;
+                            return (
+                                <Link
+                                    key={category.label}
+                                    to={category.href}
+                                    onClick={() => handleCategoryClick(category)}
+                                    className={`flex shrink-0 items-center gap-2 whitespace-nowrap text-sm font-medium transition-colors ${isActive
+                                        ? "text-green-700"
+                                        : "text-gray-700 hover:text-green-600"
+                                        }`}
+                                >
+                                    {category.hasIcon && <MdOutlineGridView className="h-4 w-4" />}
+                                    {category.label}
+                                </Link>
+                            );
+                        })}
+                    </nav>
                 </div>
-            </div>
+            )}
 
             {/* Mobile menu panel (account only, no categories) */}
             {mobileOpen && (

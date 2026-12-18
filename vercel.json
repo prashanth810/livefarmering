@@ -1,5 +1,9 @@
 {
   "rewrites": [
+    {
+      "source": "/api/auth/v5/:path*",
+      "destination": "https://ecommerce-payment-yyb2.onrender.com/api/auth/v5/:path*"
+    },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }

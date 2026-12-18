@@ -32,7 +32,7 @@ export const handlegetsingleproduct = (id) => productApi.get(`${baseurl}/product
 // get search by product name 
 export const getproductsbysearch = async (search) => {
     const response = await productApi.get(`${baseurl}/allproducts`, {
-        params: { search },
+        params: { search, limit: 10 },
     });
     return response;
 }

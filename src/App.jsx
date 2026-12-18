@@ -86,7 +86,7 @@ const App = () => {
   return (
     <>
       {/* Show Navbar only on non-auth pages */}
-      {!hideChrome && <NavBar />}
+      {!hideChrome && <NavBar checkoutMode={location.pathname === "/checkout"} />}
 
       <Routes>
         <Route path="/" element={<Home />} />
