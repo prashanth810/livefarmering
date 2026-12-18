@@ -89,8 +89,7 @@ const SearchField = ({ value, onChange, onSubmit, onSearchComplete, suggestions,
                         onClick={() => inputRef.current?.focus()}
                         aria-label="Focus search field (Alt plus S)"
                         title="Focus search field (Alt+S)"
-                        className="hidden shrink-0 items-center gap-1 rounded px-2 py-1 text-[10px] text-gray-400 transition-colors hover:bg-gray-50 hover:text-gray-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-green-600 sm:flex"
-                    >
+                        className="hidden shrink-0 items-center gap-1 rounded px-2 py-1 text-[10px] text-gray-400 transition-colors hover:bg-gray-50 hover:text-gray-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-green-600 sm:flex">
                         <kbd className="rounded border border-gray-200 bg-gray-50 px-1 py-0.5 font-sans font-medium text-gray-500">Alt</kbd>
                         <span>+</span>
                         <kbd className="rounded border border-gray-200 bg-gray-50 px-1 py-0.5 font-sans font-medium text-gray-500">S</kbd>
