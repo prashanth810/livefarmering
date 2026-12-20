@@ -1,5 +1,6 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import { getproductsbycategory, getproductsbysearch, handlegetallproducts, handlegetcategories, handlegetsingleproduct } from "../services/ProductApi";
+import { getUserFacingErrorMessage } from "../../utils/getUserFacingErrorMessage";
 
 
 // get all categories
@@ -9,7 +10,7 @@ export const getallcategories = createAsyncThunk('categoris/fetch', async (_, Th
         return resposne.data.data;
     }
     catch (error) {
-        return ThunkApi.rejectWithValue(error.message);
+        return ThunkApi.rejectWithValue(getUserFacingErrorMessage(error, "Unable to load product categories. Please try again."));
     }
 });
 
@@ -26,7 +27,7 @@ export const handlegetproductsbycategory = createAsyncThunk("products/fetch", as
         };
     }
     catch (error) {
-        return ThunkApi.rejectWithValue(error.message);
+        return ThunkApi.rejectWithValue(getUserFacingErrorMessage(error, "Unable to load these products. Please try again."));
     }
 });
 
@@ -37,7 +38,7 @@ export const getsingleproduct = createAsyncThunk("category/products", async (id,
         return resposne.data.data;
     }
     catch (error) {
-        return ThunkApi.rejectWithValue(error.message);
+        return ThunkApi.rejectWithValue(getUserFacingErrorMessage(error, "Unable to load this product. Please try again."));
     }
 });
 
@@ -48,7 +49,7 @@ export const handlesearchproducts = createAsyncThunk("get/searchproducts", async
         return response.data.data;
     }
     catch (error) {
-        return Thunkpi.rejectWithValue(error.message);
+        return Thunkpi.rejectWithValue(getUserFacingErrorMessage(error, "Unable to search products. Please try again."));
     }
 })
 
@@ -64,7 +65,7 @@ export const getallproducts = createAsyncThunk(
             };
         }
         catch (error) {
-            return ThunkApi.rejectWithValue(error.response?.data?.message || error.message || "Failed to load products");
+            return ThunkApi.rejectWithValue(getUserFacingErrorMessage(error, "Unable to load products. Please try again."));
         }
     },
     {

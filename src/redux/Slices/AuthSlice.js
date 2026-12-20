@@ -5,13 +5,10 @@ import {
     LoginApi, Registerapi, handleSendRegisterOTP, handleVerifyRegisterOTP,
 } from "../Apis";
 
-// one helper: always return the real backend message instead of axios' generic message
 const getErrorMessage = (error) =>
-    error.response?.data?.message ||
-    error.response?.data?.error ||
-    (typeof error.response?.data === "string" ? error.response.data : null) ||
-    (error.response?.status === 429 ? "Too many requests" : null) ||
-    error.message;
+    error?.response?.status === 429
+        ? "Too many requests. Please wait before trying again."
+        : "Something went wrong. Please try again.";
 
 // ─── Step 1: Send registration OTP ───────────────────────────────────────────
 export const sendRegisterOtp = createAsyncThunk(
@@ -101,7 +98,7 @@ export const handlefetchprofileinfo = createAsyncThunk("auth/profil", async (_, 
         return response.data.data;
     }
     catch (error) {
-        return rejectWithValue(error.message);
+        return rejectWithValue(getErrorMessage(error));
     }
 });
 
@@ -137,7 +134,7 @@ export const logoutapi = createAsyncThunk("auth/logout", async (token, { rejectW
         return response.data.data;
     }
     catch (error) {
-        return rejectWithValue(error.message);
+        return rejectWithValue(getErrorMessage(error));
     }
 });
 
@@ -162,7 +159,7 @@ export const resetpassword = createAsyncThunk("rest/password", async ({ currentP
         return response.data;
     }
     catch (error) {
-        return ThunkApi.rejectWithValue(error.message);
+        return ThunkApi.rejectWithValue(getErrorMessage(error));
     }
 })
 

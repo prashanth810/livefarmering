@@ -8,7 +8,7 @@ import {
     handlecancelorder
 } from "../../services/OrderApi";
 
-const errMsg = (error, fallback) => error?.response?.data?.message || error?.message || fallback;
+const errMsg = (_error, fallback) => `${fallback}. Please try again.`;
 
 // returns { order } for COD, { order, razorpay } for ONLINE
 export const placeorder = createAsyncThunk("order/place", async (data, { rejectWithValue }) => {
@@ -34,7 +34,7 @@ export const getmyorders = createAsyncThunk("order/mine", async ({ limit = 10, p
         const response = await handlegetmyorders({ limit, page });
         const orders = response.data?.data;
         if (!Array.isArray(orders)) {
-            return rejectWithValue("Unexpected orders response: order list was not found");
+            return rejectWithValue("Unable to load your orders. Please try again.");
         }
 
         return {
@@ -78,23 +78,7 @@ export const downloadinvoice = createAsyncThunk(
 
             return { orderId };
         } catch (error) {
-            const responseData = error.response?.data;
-            let message = errMsg(error, "Unable to download invoice");
-
-            if (responseData instanceof Blob) {
-                try {
-                    const parsed = JSON.parse(await responseData.text());
-                    message = parsed.message || message;
-                } catch {
-                    // Use the request error message when the server response is not JSON.
-                }
-            } else if (typeof responseData === "string") {
-                message = responseData;
-            } else if (responseData?.message) {
-                message = responseData.message;
-            }
-
-            return rejectWithValue(message);
+            return rejectWithValue(errMsg(error, "Unable to download invoice"));
         }
     }
 );

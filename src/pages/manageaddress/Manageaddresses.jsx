@@ -22,8 +22,7 @@ const typeMeta = {
 };
 const getMeta = (type) => typeMeta[String(type || "other").toLowerCase()] || typeMeta.other;
 
-const getErrorMessage = (error, fallback) =>
-    typeof error === "string" ? error : error?.message || fallback;
+const getErrorMessage = (_error, fallback) => `${fallback}. Please try again.`;
 
 const ManageAddresses = () => {
     const dispatch = useDispatch();

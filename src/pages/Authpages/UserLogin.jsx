@@ -86,7 +86,7 @@ const UserLogin = () => {
             }
         } catch (error) {
             startCooldown(error);
-            showErrorToast(error.message || "Login failed");
+            showErrorToast("Something went wrong. Please try again.");
         }
     };
 
