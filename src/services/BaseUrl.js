@@ -22,7 +22,7 @@ const paymentUrl = configuredPaymentUrl.includes("ecommerce-payment-yyb2")
 const isLiveProduction = typeof window !== "undefined"
     && window.location.hostname === "livefarmering.vercel.app";
 const orderApi = createApiClient(
-    isLiveProduction ? "/api/auth/v5" : (paymentUrl || "https://ecommerce-payment-yyb2.onrender.com")
+    isLiveProduction ? "https://ecommerce-payment-yyb2.onrender.com" : (paymentUrl || "https://ecommerce-payment-yyb2.onrender.com")
 );
 
 
