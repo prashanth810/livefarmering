@@ -19,6 +19,9 @@ const configuredPaymentUrl = String(import.meta.env.VITE_ORDER_API_URL || "").re
 const paymentUrl = configuredPaymentUrl.includes("ecommerce-payment-yyb2")
     ? configuredPaymentUrl
     : "https://ecommerce-payment-yyb2.onrender.com";
+const deliveryApi = createApiClient(
+    import.meta.env.VITE_DELIVERY_API_URL || "https://ecommerce-deliveryservice.onrender.com"
+);
 const isLiveProduction = typeof window !== "undefined"
     && window.location.hostname === "livefarmering.vercel.app";
 const orderApi = createApiClient(
@@ -59,7 +62,8 @@ attachInterceptors(categoryApi);
 attachInterceptors(cartApi);
 attachInterceptors(addressApi);
 attachInterceptors(orderApi);
+attachInterceptors(deliveryApi);
 
 
-export { authApi, productApi, categoryApi, cartApi, addressApi, orderApi };
+export { authApi, productApi, categoryApi, cartApi, addressApi, orderApi, deliveryApi };
 export default authApi;

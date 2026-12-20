@@ -18,6 +18,9 @@ import {
     FiPackage,
     FiPhone,
     FiRepeat,
+    FiEye,
+    FiEyeOff,
+    FiShield,
     FiShoppingCart,
     FiStar,
     FiTag,
@@ -34,6 +37,7 @@ import { formatEstimatedDelivery } from "./Orderutils";
 import CancelOrderModal from "../../reusables/CancelOrderModal";
 import canclaion from '../../assets/canclaion.png'
 import { Windowtop } from "../../reusables/Windowtop";
+import { getCustomerDeliveryOtp } from "../../services/DeliveryOtpApi";
 
 // ---------- helpers ----------
 const NA = "NA";
@@ -208,6 +212,9 @@ const OrderDetails = () => {
     const cancelloading = useSelector((state) => state.order.cancel?.cancelloading);
     const [feedbackOpen, setFeedbackOpen] = useState(false);
     const [submittingFeedback, setSubmittingFeedback] = useState(false);
+    const [deliveryOtpResult, setDeliveryOtpResult] = useState(null);
+    const [deliveryOtpRetry, setDeliveryOtpRetry] = useState(0);
+    const [visibleOtpForOrder, setVisibleOtpForOrder] = useState(null);
 
     // cancel model
     const [cancelOpen, setCancelOpen] = useState(false);
@@ -218,6 +225,54 @@ const OrderDetails = () => {
 
     // ignore a previously opened order that is still in the store
     const order = singleorderdata && String(singleorderdata._id) === String(orderId) ? singleorderdata : null;
+    const hasOrder = Boolean(order);
+    const orderStatus = order?.orderStatus;
+    const normalizedOrderStatus = String(orderStatus || "").toLowerCase().replace(/[\s-]/g, "_");
+    const canShowDeliveryOtp = Boolean(hasOrder && normalizedOrderStatus === "out_for_delivery");
+    const isOrderFailed = ["failed", "failure", "delivery_failed", "delivery_failure", "payment_failed", "payment_failure"]
+        .includes(normalizedOrderStatus);
+    const deliveryOtpRequestKey = canShowDeliveryOtp ? `${orderId}:${deliveryOtpRetry}` : null;
+
+    useEffect(() => {
+        const orderStage = stageOf(orderStatus);
+        if (!hasOrder || canShowDeliveryOtp || isOrderFailed || orderStage === -1 || orderStage === 3) return undefined;
+
+        const refreshTimer = window.setInterval(() => {
+            dispatch(getsingleorder(orderId));
+        }, 30000);
+
+        return () => window.clearInterval(refreshTimer);
+    }, [canShowDeliveryOtp, dispatch, hasOrder, isOrderFailed, orderId, orderStatus]);
+
+    useEffect(() => {
+        if (!canShowDeliveryOtp) return undefined;
+
+        let isCurrentRequest = true;
+        getCustomerDeliveryOtp()
+            .then((response) => {
+                const otp = response.data?.data?.otp;
+                if (typeof otp !== "string" || !otp) {
+                    throw new Error("Delivery code was not included in the response.");
+                }
+                if (isCurrentRequest) {
+                    setDeliveryOtpResult({ requestKey: deliveryOtpRequestKey, otp });
+                }
+            })
+            .catch(() => {
+                if (isCurrentRequest) {
+                    setDeliveryOtpResult({ requestKey: deliveryOtpRequestKey, error: true });
+                }
+            });
+
+        return () => {
+            isCurrentRequest = false;
+        };
+    }, [canShowDeliveryOtp, deliveryOtpRequestKey]);
+
+    const currentDeliveryOtpResult = deliveryOtpResult?.requestKey === deliveryOtpRequestKey
+        ? deliveryOtpResult
+        : null;
+    const isDeliveryOtpVisible = visibleOtpForOrder === deliveryOtpRequestKey;
 
     // ---- actions ----
     const copy = async (text, message) => {
@@ -330,8 +385,6 @@ const OrderDetails = () => {
     const current = cancelled ? 0 : stage;
     const canCancel = !cancelled && stage <= 1;
     const canTrack = !cancelled && stage < 3;
-    const normalizedOrderStatus = String(order.orderStatus || "").toLowerCase().replace(/[\s-]/g, "_");
-
     const isCod = String(order.paymentMethod || "").toUpperCase() === "COD";
     // Payment fields may be returned as paymentStatus or status by the API.
     const paymentStatus = order.paymentStatus ?? order.status ?? order.items?.[0]?.status;
@@ -497,6 +550,7 @@ const OrderDetails = () => {
                             </section>
                         )}
 
+
                         {/* ---- items ---- */}
                         <Card icon={FiPackage} title={`Ordered Items (${itemCount})`}>
                             {items.length === 0 ? (
@@ -544,6 +598,66 @@ const OrderDetails = () => {
                                         </li>
                                     ))}
                                 </ul>
+                            )}
+                            {canShowDeliveryOtp && (
+                                <div className="mt-4 border-t border-gray-100 pt-4">
+                                    <div className="flex min-h-14 flex-nowrap items-center justify-between gap-2 rounded-lg bg-emerald-50 px-3 py-2">
+                                        <div className="flex min-w-0 items-center gap-2">
+                                            <FiShield className="h-5 w-5 shrink-0 text-emerald-700" aria-hidden="true" />
+                                            <h3 className="whitespace-nowrap text-sm font-bold text-gray-900" aria-label="Delivery OTP">
+                                                <span className="sm:hidden">OTP</span>
+                                                <span className="hidden sm:inline">Delivery OTP</span>
+                                            </h3>
+                                        </div>
+                                        <div className="flex shrink-0 items-center gap-1">
+                                            {currentDeliveryOtpResult?.error ? (
+                                                <>
+                                                    <p className="max-w-28 truncate text-xs text-red-700" role="alert" aria-label="We couldn’t load your delivery code. Please try again.">
+                                                        Code unavailable
+                                                    </p>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => setDeliveryOtpRetry((retry) => retry + 1)}
+                                                        className="min-h-11 shrink-0 rounded-md px-2 text-sm font-semibold text-emerald-800 hover:bg-emerald-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700"
+                                                    >
+                                                        Retry
+                                                    </button>
+                                                </>
+                                            ) : (
+                                                <>
+                                                    <p className="whitespace-nowrap font-mono text-xl font-bold tracking-[0.2em] text-emerald-900" aria-live="polite">
+                                                        <span aria-hidden="true">
+                                                            {currentDeliveryOtpResult?.otp
+                                                                ? isDeliveryOtpVisible
+                                                                    ? currentDeliveryOtpResult.otp
+                                                                    : "•".repeat(currentDeliveryOtpResult.otp.length)
+                                                                : "••••"}
+                                                        </span>
+                                                        <span className="sr-only">
+                                                            {currentDeliveryOtpResult?.otp
+                                                                ? isDeliveryOtpVisible
+                                                                    ? `Your delivery code is ${currentDeliveryOtpResult.otp}`
+                                                                    : "Your delivery code is hidden"
+                                                                : "Loading your delivery code"}
+                                                        </span>
+                                                    </p>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => setVisibleOtpForOrder(isDeliveryOtpVisible ? null : deliveryOtpRequestKey)}
+                                                        disabled={!currentDeliveryOtpResult?.otp}
+                                                        aria-label={isDeliveryOtpVisible ? "Hide delivery code" : "Show delivery code"}
+                                                        aria-pressed={isDeliveryOtpVisible}
+                                                        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-emerald-800 hover:bg-emerald-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+                                                    >
+                                                        {isDeliveryOtpVisible
+                                                            ? <FiEyeOff className="h-5 w-5" aria-hidden="true" />
+                                                            : <FiEye className="h-5 w-5" aria-hidden="true" />}
+                                                    </button>
+                                                </>
+                                            )}
+                                        </div>
+                                    </div>
+                                </div>
                             )}
                         </Card>
 
@@ -750,6 +864,7 @@ const OrderDetails = () => {
                         </Card>
                     </div>
                 </div>
+                
 
                 {/* ================= bottom buttons ================= */}
                 <div className={`grid gap-4 ${canTrack ? "lg:grid-cols-[1fr_1fr_400px]" : "lg:grid-cols-2"}`}>
