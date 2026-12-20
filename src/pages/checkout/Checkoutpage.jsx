@@ -62,8 +62,7 @@ const findVariant = (product, weight) => {
     return variants.find((variant) => normalizeWeight(variant.weight) === normalizedWeight) || null;
 };
 
-const getErrorMessage = (error, fallback) =>
-    typeof error === "string" ? error : error?.message || fallback;
+const getErrorMessage = (_error, fallback) => `${fallback}. Please try again.`;
 
 // ---------- small reusable pieces ----------
 const Radio = ({ checked }) => (

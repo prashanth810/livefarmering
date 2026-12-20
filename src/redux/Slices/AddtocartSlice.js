@@ -2,6 +2,7 @@ import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import { logout, logoutapi } from "./AuthSlice";
 import { handleaddtocart, handleaddtowishlist, handledeleteproduct, handledeleteproductfromwishlist, handledescreseitem, handlegetcartitems, handlegetwhichitems, handleremovecart } from "../services/CartApi";
 import { handlegetsingleproduct } from "../services/ProductApi";
+import { getUserFacingErrorMessage } from "../../utils/getUserFacingErrorMessage";
 
 const normalizeCartItem = (item) => {
     if (!item) return null;
@@ -84,11 +85,7 @@ export const addtocart = createAsyncThunk(
             const payload = response?.data?.data ?? response?.data ?? data;
             return payload;
         } catch (error) {
-            return rejectWithValue(
-                error?.response?.data?.message ||
-                error?.message ||
-                "Failed to add item to cart"
-            );
+            return rejectWithValue(getUserFacingErrorMessage(error, "Unable to add this item to your cart. Please try again."));
         }
     }
 );
@@ -101,11 +98,7 @@ export const removetocart = createAsyncThunk(
             const response = await handleremovecart(data);
             return response?.data?.data ?? response?.data ?? data;
         } catch (error) {
-            return rejectWithValue(
-                error?.response?.data?.message ||
-                error?.message ||
-                "Failed to remove item from cart"
-            );
+            return rejectWithValue(getUserFacingErrorMessage(error, "Unable to update your cart. Please try again."));
         }
     }
 );
@@ -118,15 +111,11 @@ export const getcartitems = createAsyncThunk(
             const response = await handlegetcartitems(id);
             const items = extractCartItems(response?.data);
             if (!items) {
-                return rejectWithValue("Unexpected cart response: item list was not found");
+                return rejectWithValue("Unable to load your cart. Please try again.");
             }
             return items;
         } catch (error) {
-            return rejectWithValue(
-                error?.response?.data?.message ||
-                error?.message ||
-                "Failed to load cart"
-            );
+            return rejectWithValue(getUserFacingErrorMessage(error, "Unable to load your cart. Please try again."));
         }
     }
 );
@@ -142,11 +131,7 @@ export const deleteproductfromcart = createAsyncThunk(
 
             return response?.data?.data ?? {};
         } catch (error) {
-            return ThunkApi.rejectWithValue(
-                error?.response?.data?.message ||
-                error?.message ||
-                "Failed to remove item from cart"
-            );
+            return ThunkApi.rejectWithValue(getUserFacingErrorMessage(error, "Unable to remove this item from your cart. Please try again."));
         }
     }
 );
@@ -172,7 +157,7 @@ export const getwishlistitems = createAsyncThunk(
                 } catch (error) {
                     return [productId, {
                         product: null,
-                        error: error.response?.data?.message || error.message || "Failed to load product details",
+                        error: getUserFacingErrorMessage(error, "Unable to load product details. Please try again."),
                     }];
                 }
             }));
@@ -191,11 +176,7 @@ export const getwishlistitems = createAsyncThunk(
                 pagination: response?.data?.pagination || null,
             };
         } catch (error) {
-            return rejectWithValue(
-                error?.response?.data?.message ||
-                error?.message ||
-                "Failed to load wishlist items"
-            );
+            return rejectWithValue(getUserFacingErrorMessage(error, "Unable to load your wishlist. Please try again."));
         }
     }
 );
@@ -207,15 +188,11 @@ export const getwishlistcount = createAsyncThunk(
             const response = await handlegetwhichitems(1, 1);
             const count = Number(response?.data?.pagination?.totalItems);
             if (!Number.isFinite(count)) {
-                return rejectWithValue("Unexpected wishlist response: item count was not found");
+                return rejectWithValue("Unable to load your wishlist. Please try again.");
             }
             return count;
         } catch (error) {
-            return rejectWithValue(
-                error?.response?.data?.message ||
-                error?.message ||
-                "Failed to load wishlist count"
-            );
+            return rejectWithValue(getUserFacingErrorMessage(error, "Unable to load your wishlist. Please try again."));
         }
     }
 );
@@ -238,7 +215,7 @@ export const addwichlist = createAsyncThunk(
                     const productResponse = await handlegetsingleproduct(productId);
                     product = productResponse?.data?.data ?? null;
                 } catch (error) {
-                    productError = error.response?.data?.message || error.message || "Failed to load product details";
+                    productError = getUserFacingErrorMessage(error, "Unable to load product details. Please try again.");
                 }
             }
 
@@ -251,11 +228,7 @@ export const addwichlist = createAsyncThunk(
                 productError,
             };
         } catch (error) {
-            return rejectWithValue(
-                error?.response?.data?.message ||
-                error?.message ||
-                "Failed to add item to wishlist"
-            );
+            return rejectWithValue(getUserFacingErrorMessage(error, "Unable to add this item to your wishlist. Please try again."));
         }
     }
 );
@@ -272,11 +245,7 @@ export const handledecitemswishlist = createAsyncThunk(
                 itemData: response?.data?.data ?? response?.data ?? null,
             };
         } catch (error) {
-            return rejectWithValue(
-                error?.response?.data?.message ||
-                error?.message ||
-                "Failed to decrease item quantity in wishlist"
-            );
+            return rejectWithValue(getUserFacingErrorMessage(error, "Unable to update your wishlist. Please try again."));
         }
     }
 );
@@ -289,11 +258,7 @@ export const deletewishlistitem = createAsyncThunk(
             await handledeleteproductfromwishlist({ productId, weight });
             return { productId, weight };
         } catch (error) {
-            return rejectWithValue(
-                error?.response?.data?.message ||
-                error?.message ||
-                "Failed to remove item from wishlist"
-            );
+            return rejectWithValue(getUserFacingErrorMessage(error, "Unable to remove this item from your wishlist. Please try again."));
         }
     }
 );

@@ -1,5 +1,6 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import { handleaddaddress, handledeleteaddress, handleeditaddress, handlegetaddresses, makeitdefalut } from "../services/CheckoutApi";
+import { getUserFacingErrorMessage } from "../../utils/getUserFacingErrorMessage";
 
 // get all address specific user
 export const getalladdress = createAsyncThunk("address/getall", async (_, ThunkAPI) => {
@@ -8,7 +9,7 @@ export const getalladdress = createAsyncThunk("address/getall", async (_, ThunkA
         return resposne.data.data;
     }
     catch (error) {
-        return ThunkAPI.rejectWithValue(error.response?.data || error.message);
+        return ThunkAPI.rejectWithValue(getUserFacingErrorMessage(error, "Unable to load your addresses. Please try again."));
     }
 });
 
@@ -19,7 +20,7 @@ export const createaddress = createAsyncThunk("address/create", async (data, Thu
         return resposne.data.data;
     }
     catch (error) {
-        return ThunkAPI.rejectWithValue(error.response?.data || error.message);
+        return ThunkAPI.rejectWithValue(getUserFacingErrorMessage(error, "Unable to add this address. Please try again."));
     }
 });
 
@@ -30,7 +31,7 @@ export const deleteaddress = createAsyncThunk("delete/address", async (id, Thunk
         return id;
     }
     catch (error) {
-        return ThunkApi.rejectWithValue(error.response?.data || error.message);
+        return ThunkApi.rejectWithValue(getUserFacingErrorMessage(error, "Unable to delete this address. Please try again."));
     }
 })
 
@@ -41,7 +42,7 @@ export const handlemakedefault = createAsyncThunk("put/default", async (data, Th
         return response.data.data;
     }
     catch (error) {
-        return ThunkApi.rejectWithValue(error.response?.data || error.message);
+        return ThunkApi.rejectWithValue(getUserFacingErrorMessage(error, "Unable to update your default address. Please try again."));
     }
 });
 
@@ -52,7 +53,7 @@ export const updateaddress = createAsyncThunk("address/update", async ({ id, dat
         return response.data.data;
     }
     catch (error) {
-        return ThunkApi.rejectWithValue(error.response?.data || error.message);
+        return ThunkApi.rejectWithValue(getUserFacingErrorMessage(error, "Unable to update this address. Please try again."));
     }
 })
 

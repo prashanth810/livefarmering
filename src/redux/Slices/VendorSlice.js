@@ -1,5 +1,6 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import { handlevendorregister } from "../Apis";
+import { getUserFacingErrorMessage } from "../../utils/getUserFacingErrorMessage";
 
 
 // handle regoster vendor account
@@ -9,13 +10,7 @@ export const vendorregister = createAsyncThunk("register/vendor", async (data, T
         return resopsne.data;
     }
     catch (error) {
-        return ThunkApi.rejectWithValue(
-            error.response?.data?.message ||
-            error.response?.data?.error ||
-            (typeof error.response?.data === "string" ? error.response.data : null) ||
-            (error.response?.status === 429 ? "Too many requests" : null) ||
-            error.message
-        );
+        return ThunkApi.rejectWithValue(getUserFacingErrorMessage(error, "Unable to create your account. Please try again."));
     }
 });
 

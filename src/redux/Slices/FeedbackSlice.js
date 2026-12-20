@@ -1,6 +1,7 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import { handlecreatefeedback, handlegetallfeedbacks } from "../services/FeedbackApis";
 import { deletefeedback, updatefeedback } from "../services/ProductApi";
+import { getUserFacingErrorMessage } from "../../utils/getUserFacingErrorMessage";
 
 const emptySummary = { averageRating: 0, totalReviews: 0, breakdown: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 } };
 
@@ -11,7 +12,7 @@ export const getfeedbacks = createAsyncThunk("feedback/getall", async (data, { r
         return response.data; // { summary, pagination, data: [...] }
     }
     catch (error) {
-        return rejectWithValue(error.response?.data?.message || error.message || "Unable to load feedback.");
+        return rejectWithValue(getUserFacingErrorMessage(error, "Unable to load feedback. Please try again."));
     }
 });
 
@@ -22,7 +23,7 @@ export const createfeedback = createAsyncThunk('post/feedback', async ({ id, dat
         return resposne.data.data;
     }
     catch (error) {
-        return ThunkApi.rejectWithValue(error.response?.data?.message || error.message || "Unable to submit feedback.");
+        return ThunkApi.rejectWithValue(getUserFacingErrorMessage(error, "Unable to submit feedback. Please try again."));
     }
 });
 
@@ -33,7 +34,7 @@ export const editfeedback = createAsyncThunk("put/feedback", async ({ id, data }
         return response.data.data;
     }
     catch (error) {
-        return ThunkApi.rejectWithValue(error.message);
+        return ThunkApi.rejectWithValue(getUserFacingErrorMessage(error, "Unable to update feedback. Please try again."));
     }
 });
 
@@ -44,7 +45,7 @@ export const removefeedback = createAsyncThunk("delete/feedback", async (id, Thu
         return id;
     }
     catch (error) {
-        return ThunkApi.rejectWithValue(error.response?.data?.message || error.message || "Unable to delete feedback.");
+        return ThunkApi.rejectWithValue(getUserFacingErrorMessage(error, "Unable to delete feedback. Please try again."));
     }
 });
 
