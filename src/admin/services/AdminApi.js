@@ -1,15 +1,13 @@
-import { adminApi, ADMIN_USE_MOCK } from "./AdminBaseUrl";
+import { adminApi, authAdminApi, ADMIN_USE_MOCK } from "./AdminBaseUrl";
 import {
     mockDashboard,
     mockAnalytics,
-    mockVendors,
     mockApprovals,
     mockProducts,
     mockOrders,
     mockUsers,
 } from "../constants/mockData";
-
-const base = "/api/admin/v1";
+const base = "/api/auth/v1";
 
 // Returns data in the same shape axios does: { data: { data } }
 const mock = (data, ms = 350) =>
@@ -23,11 +21,10 @@ export const getAnalytics = (range = "30d") =>
     ADMIN_USE_MOCK ? mock(mockAnalytics) : adminApi.get(`${base}/analytics`, { params: { range } });
 
 // ---- vendors ----
-export const getVendors = () =>
-    ADMIN_USE_MOCK ? mock(mockVendors) : adminApi.get(`${base}/vendors`);
-
-export const patchVendorStatus = ({ id, status }) =>
-    ADMIN_USE_MOCK ? mock({ id, status }, 250) : adminApi.patch(`${base}/vendors/${id}/status`, { status });
+export const getVendors = ({ status = "All", page = 1, ...params } = {}) =>
+    authAdminApi.get(`${base}/vendor/list`, {
+        params: { ...params, status, page },
+    });
 
 // ---- vendor approvals ----
 export const getApprovals = () =>
