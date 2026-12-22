@@ -1,20 +1,29 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
-import { getVendors, patchVendorStatus } from "../../services/AdminApi";
+import { getVendors } from "../../services/AdminApi";
 import { getErrorMessage } from "../../utils/getErrorMessage";
 
-export const fetchVendors = createAsyncThunk("admin/vendors/fetch", async (_, { rejectWithValue }) => {
+export const fetchVendors = createAsyncThunk("admin/vendors/fetch", async (params, { rejectWithValue }) => {
     try {
-        const res = await getVendors();
-        return res.data.data;
-    } catch (error) {
-        return rejectWithValue(getErrorMessage(error));
-    }
-});
+        const res = await getVendors(params);
+        const body = res.data;
+        if (!Array.isArray(body?.data)) {
+            throw new Error("The vendors response has an unexpected format.");
+        }
 
-export const updateVendorStatus = createAsyncThunk("admin/vendors/updateStatus", async (payload, { rejectWithValue }) => {
-    try {
-        const res = await patchVendorStatus(payload);
-        return res.data.data;
+        return {
+            list: body.data.map((vendor) => ({
+                id: String(vendor._id),
+                shop: vendor.store_name || "",
+                owner: vendor.name || "",
+                email: vendor.email || "",
+                profile_pic: vendor.profile_pic || "",
+                category: vendor.Bussiness_category || "",
+                status: vendor.status === "Suspended"
+                    ? "Suspended"
+                    : vendor.is_active === false ? "Inactive" : vendor.status || "Active",
+            })),
+            pagination: body.pagination,
+        };
     } catch (error) {
         return rejectWithValue(getErrorMessage(error));
     }
@@ -22,7 +31,12 @@ export const updateVendorStatus = createAsyncThunk("admin/vendors/updateStatus",
 
 const VendorsSlice = createSlice({
     name: "adminVendors",
-    initialState: { list: [], loading: false, error: null },
+    initialState: {
+        list: [],
+        pagination: { currentPage: 1, totalPages: 1, totalVendors: 0, limit: 10 },
+        loading: false,
+        error: null,
+    },
     reducers: {},
     extraReducers: (builder) => {
         builder
@@ -32,15 +46,12 @@ const VendorsSlice = createSlice({
             })
             .addCase(fetchVendors.fulfilled, (state, action) => {
                 state.loading = false;
-                state.list = action.payload;
+                state.list = action.payload.list;
+                state.pagination = action.payload.pagination || state.pagination;
             })
             .addCase(fetchVendors.rejected, (state, action) => {
                 state.loading = false;
                 state.error = action.payload;
-            })
-            .addCase(updateVendorStatus.fulfilled, (state, action) => {
-                const vendor = state.list.find((v) => v.id === action.payload.id);
-                if (vendor) vendor.status = action.payload.status;
             });
     },
 });

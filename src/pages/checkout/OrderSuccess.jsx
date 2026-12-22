@@ -242,7 +242,7 @@ const OrderSuccess = () => {
             <Confetti />
             <div className="mx-auto w-full max-w-6xl space-y-5">
                 {/* ---------- banner ---------- */}
-                <div className="bg-emerald-50 px-6 py-8 text-center">
+                <div className="bg-emerald-50 px-6 text-center">
                     <SuccessVideo />
                     <h1 className="text-lg font-bold text-emerald-950 sm:text-xl">
                         Order Placed Successfully!
