@@ -1,7 +1,7 @@
 export const formatCurrency = (value, fractionDigits = 2) =>
-    new Intl.NumberFormat("en-US", {
+    new Intl.NumberFormat("en-IN", {
         style: "currency",
-        currency: "USD",
+        currency: "INR",
         minimumFractionDigits: fractionDigits,
         maximumFractionDigits: fractionDigits,
     }).format(value ?? 0);

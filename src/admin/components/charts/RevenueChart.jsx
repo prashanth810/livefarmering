@@ -15,7 +15,7 @@ export default function RevenueChart({ data = [], height = 260 }) {
                     </defs>
                     <CartesianGrid stroke={CHART_COLORS.grid} vertical={false} />
                     <XAxis dataKey="label" {...axisProps} />
-                    <YAxis {...axisProps} width={48} tickFormatter={(v) => `$${formatCompact(v)}`} />
+                    <YAxis {...axisProps} width={48} tickFormatter={(v) => `₹${formatCompact(v)}`} />
                     <Tooltip contentStyle={tooltipStyle} formatter={(v) => [formatCurrency(v, 0), "Revenue"]} />
                     <Area type="monotone" dataKey="revenue" stroke={CHART_COLORS.green} strokeWidth={2.5} fill="url(#revenueFill)" />
                 </AreaChart>

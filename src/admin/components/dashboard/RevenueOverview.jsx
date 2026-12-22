@@ -11,8 +11,7 @@ export default function RevenueOverview({ data }) {
                 <button type="button" aria-label="More options" className="text-slate-400 hover:text-slate-600">
                     <FiMoreHorizontal size={18} />
                 </button>
-            }
-        >
+            }>
             <RevenueChart data={data} height={240} />
         </Card>
     );
