@@ -3,6 +3,8 @@ import axios from "axios";
 // Admin API has its own base URL (set VITE_ADMIN_API_URL in .env)
 export const ADMIN_API_URL =
     import.meta.env.VITE_ADMIN_API_URL || "http://localhost:2005";
+export const PAYMENT_API_URL =
+    import.meta.env.VITE_PAYMENT_API_URL || "http://localhost:2004";
 export const AUTH_API_URL =
     import.meta.env.VITE_AUTH_API_URL || "https://ecommerce-authservice.onrender.com";
 

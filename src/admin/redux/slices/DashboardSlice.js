@@ -1,35 +1,116 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
-import { getDashboard } from "../../services/AdminApi";
+import { getRevenueStats, getTopCategories, getWeeklyRevenue } from "../../services/AdminApi";
 import { getErrorMessage } from "../../utils/getErrorMessage";
 
-export const fetchDashboard = createAsyncThunk("admin/dashboard/fetch", async (range, { rejectWithValue }) => {
+export const fetchTopCategories = createAsyncThunk("admin/dashboard/fetchTopCategories", async (_, { rejectWithValue }) => {
     try {
-        const res = await getDashboard(range);
-        return res.data.data;
+        const response = await getTopCategories();
+        return response.data.data;
     } catch (error) {
         return rejectWithValue(getErrorMessage(error));
     }
 });
 
+export const fetchRevenueStats = createAsyncThunk(
+    "admin/dashboard/fetchRevenueStats",
+    async (period, { rejectWithValue }) => {
+        try {
+            const res = await getRevenueStats(period);
+            return res.data.data;
+        } catch (error) {
+            return rejectWithValue(getErrorMessage(error));
+        }
+    }
+);
+
+export const fetchWeeklyRevenue = createAsyncThunk(
+    "admin/dashboard/fetchWeeklyRevenue",
+    async (_, { rejectWithValue }) => {
+        try {
+            const res = await getWeeklyRevenue();
+            return res.data.data;
+        } catch (error) {
+            return rejectWithValue(getErrorMessage(error));
+        }
+    }
+);
+
+const toStats = (data) => [
+    { key: "revenue", label: "Total Revenue", value: data.totalRevenue, format: "currency", change: data.changes?.totalRevenue },
+    { key: "orders", label: "Total Orders", value: data.totalOrders, format: "number", change: data.changes?.totalOrders },
+    { key: "users", label: "Total Users", value: data.totalUsers, format: "number", change: data.changes?.totalUsers },
+    { key: "vendors", label: "Active Vendors", value: data.activeVendors, format: "number", change: data.changes?.activeVendors },
+];
+
 const DashboardSlice = createSlice({
     name: "adminDashboard",
-    initialState: { stats: [], revenue: [], categories: [], loading: false, error: null },
+    initialState: {
+        stats: [],
+        categories: [],
+        categoriesLoading: false,
+        categoriesError: null,
+        categoriesRequestId: null,
+        statsLoading: false,
+        statsError: null,
+        statsRequestId: null,
+        weeklyRevenue: null,
+        weeklyRevenueLoading: false,
+        weeklyRevenueError: null,
+        weeklyRevenueRequestId: null,
+    },
     reducers: {},
     extraReducers: (builder) => {
         builder
-            .addCase(fetchDashboard.pending, (state) => {
-                state.loading = true;
-                state.error = null;
+            .addCase(fetchTopCategories.pending, (state, action) => {
+                state.categoriesLoading = true;
+                state.categoriesError = null;
+                state.categoriesRequestId = action.meta.requestId;
             })
-            .addCase(fetchDashboard.fulfilled, (state, action) => {
-                state.loading = false;
-                state.stats = action.payload.stats;
-                state.revenue = action.payload.revenue;
-                state.categories = action.payload.categories;
+            .addCase(fetchTopCategories.fulfilled, (state, action) => {
+                if (state.categoriesRequestId !== action.meta.requestId) return;
+                state.categoriesLoading = false;
+                state.categories = Array.isArray(action.payload) ? action.payload.slice(0, 5) : [];
+                state.categoriesRequestId = null;
             })
-            .addCase(fetchDashboard.rejected, (state, action) => {
-                state.loading = false;
-                state.error = action.payload;
+            .addCase(fetchTopCategories.rejected, (state, action) => {
+                if (state.categoriesRequestId !== action.meta.requestId) return;
+                state.categoriesLoading = false;
+                state.categoriesError = action.payload;
+                state.categoriesRequestId = null;
+            })
+            .addCase(fetchRevenueStats.pending, (state, action) => {
+                state.statsLoading = true;
+                state.statsError = null;
+                state.statsRequestId = action.meta.requestId;
+            })
+            .addCase(fetchRevenueStats.fulfilled, (state, action) => {
+                if (state.statsRequestId !== action.meta.requestId) return;
+                state.statsLoading = false;
+                state.stats = toStats(action.payload);
+                state.statsRequestId = null;
+            })
+            .addCase(fetchRevenueStats.rejected, (state, action) => {
+                if (state.statsRequestId !== action.meta.requestId) return;
+                state.statsLoading = false;
+                state.statsError = action.payload;
+                state.statsRequestId = null;
+            })
+            .addCase(fetchWeeklyRevenue.pending, (state, action) => {
+                state.weeklyRevenueLoading = true;
+                state.weeklyRevenueError = null;
+                state.weeklyRevenueRequestId = action.meta.requestId;
+            })
+            .addCase(fetchWeeklyRevenue.fulfilled, (state, action) => {
+                if (state.weeklyRevenueRequestId !== action.meta.requestId) return;
+                state.weeklyRevenueLoading = false;
+                state.weeklyRevenue = action.payload;
+                state.weeklyRevenueRequestId = null;
+            })
+            .addCase(fetchWeeklyRevenue.rejected, (state, action) => {
+                if (state.weeklyRevenueRequestId !== action.meta.requestId) return;
+                state.weeklyRevenueLoading = false;
+                state.weeklyRevenueError = action.payload;
+                state.weeklyRevenueRequestId = null;
             });
     },
 });

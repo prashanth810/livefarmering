@@ -1,4 +1,4 @@
-import { FiTrendingDown, FiTrendingUp } from "react-icons/fi";
+import { FiMinus, FiTrendingDown, FiTrendingUp } from "react-icons/fi";
 
 const TONES = {
     green: "bg-emerald-50 text-emerald-600",
@@ -8,7 +8,16 @@ const TONES = {
 };
 
 export default function StatCard({ label, value, change, icon: Icon, tone = "green" }) {
-    const positive = change >= 0;
+    const percentChange = typeof change === "object" ? change.percentChange : change;
+    const direction = typeof change === "object"
+        ? change.direction
+        : percentChange > 0 ? "up" : percentChange < 0 ? "down" : "flat";
+    const positive = direction === "up";
+    const changeLabel = typeof change === "object" ? change.label : "vs last month";
+    const TrendIcon = direction === "up" ? FiTrendingUp : direction === "down" ? FiTrendingDown : FiMinus;
+    const changeTone = direction === "up"
+        ? "text-emerald-600"
+        : direction === "down" ? "text-red-500" : "text-slate-400";
 
     return (
         <div className="rounded-xl border border-slate-200 bg-white p-5">
@@ -21,11 +30,13 @@ export default function StatCard({ label, value, change, icon: Icon, tone = "gre
                 )}
             </div>
             <p className="mt-2 text-3xl font-bold tracking-tight">{value}</p>
-            {change !== undefined && (
-                <p className={`mt-2 flex items-center gap-1 text-xs font-medium ${positive ? "text-emerald-600" : "text-red-500"}`}>
-                    {positive ? <FiTrendingUp size={13} /> : <FiTrendingDown size={13} />}
-                    {positive ? "+" : ""}
-                    {change}% <span className="font-normal text-slate-400">vs last month</span>
+            {change !== undefined && change !== null && (
+                <p className={`mt-2 flex items-center gap-1 text-xs font-medium ${changeTone}`}>
+                    <TrendIcon size={13} />
+                    {percentChange !== null && percentChange !== undefined && (
+                        <>{positive ? "+" : ""}{percentChange}%</>
+                    )}
+                    <span className="font-normal text-slate-400">{changeLabel}</span>
                 </p>
             )}
         </div>

@@ -1,9 +1,10 @@
-import { FiDollarSign, FiShoppingBag, FiShoppingCart, FiUsers } from "react-icons/fi";
+import { FaIndianRupeeSign } from "react-icons/fa6";
+import { FiShoppingBag, FiShoppingCart, FiUsers } from "react-icons/fi";
 import StatCard from "../common/StatCard";
 import { formatCurrency, formatNumber } from "../../utils/format";
 
 const ICONS = {
-    revenue: { icon: FiDollarSign, tone: "green" },
+    revenue: { icon: FaIndianRupeeSign, tone: "green" },
     orders: { icon: FiShoppingBag, tone: "orange" },
     users: { icon: FiUsers, tone: "blue" },
     vendors: { icon: FiShoppingCart, tone: "yellow" },

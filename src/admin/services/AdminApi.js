@@ -1,6 +1,5 @@
-import { adminApi, authAdminApi, ADMIN_USE_MOCK } from "./AdminBaseUrl";
+import { adminApi, authAdminApi, ADMIN_USE_MOCK, PAYMENT_API_URL } from "./AdminBaseUrl";
 import {
-    mockDashboard,
     mockAnalytics,
     mockApprovals,
     mockProducts,
@@ -14,8 +13,21 @@ const mock = (data, ms = 350) =>
     new Promise((resolve) => setTimeout(() => resolve({ data: { data } }), ms));
 
 // ---- dashboard + analytics ----
-export const getDashboard = (range = "30d") =>
-    ADMIN_USE_MOCK ? mock(mockDashboard) : adminApi.get(`${base}/dashboard`, { params: { range } });
+export const getTopCategories = () =>
+    adminApi.get("/api/auth/v5/payment/topcategories", {
+        baseURL: PAYMENT_API_URL,
+    });
+
+export const getRevenueStats = ({ from, to }) =>
+    adminApi.get("/api/auth/v5/payment/getrevenue", {
+        baseURL: PAYMENT_API_URL,
+        params: { from, to },
+    });
+
+export const getWeeklyRevenue = () =>
+    adminApi.get("/api/auth/v5/payment/getrevenue/weekly", {
+        baseURL: PAYMENT_API_URL,
+    });
 
 export const getAnalytics = (range = "30d") =>
     ADMIN_USE_MOCK ? mock(mockAnalytics) : adminApi.get(`${base}/analytics`, { params: { range } });

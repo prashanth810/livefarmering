@@ -1,27 +1,3 @@
-export const mockDashboard = {
-    stats: [
-        { key: "revenue", label: "Total Revenue", value: 124563, format: "currency", change: 14.5 },
-        { key: "orders", label: "Total Orders", value: 8432, format: "number", change: 8.2 },
-        { key: "users", label: "Total Users", value: 45231, format: "number", change: 12.1 },
-        { key: "vendors", label: "Active Vendors", value: 342, format: "number", change: -2.4 },
-    ],
-    revenue: [
-        { label: "Mon", revenue: 12400 },
-        { label: "Tue", revenue: 18200 },
-        { label: "Wed", revenue: 15100 },
-        { label: "Thu", revenue: 22800 },
-        { label: "Fri", revenue: 26400 },
-        { label: "Sat", revenue: 24100 },
-        { label: "Sun", revenue: 19600 },
-    ],
-    categories: [
-        { name: "Fruits & Vegetables", percent: 42 },
-        { name: "Dairy & Eggs", percent: 28 },
-        { name: "Meat & Seafood", percent: 18 },
-        { name: "Bakery & Bread", percent: 12 },
-    ],
-};
-
 export const mockAnalytics = {
     kpis: [
         { label: "Average order value", value: 14.77, format: "currency" },
