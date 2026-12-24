@@ -292,6 +292,13 @@ const AddtocartSlice = createSlice({
     name: "cart",
     initialState,
     reducers: {
+        clearCartItems: (state) => {
+            state.getcart.requestId = null;
+            state.getcart.getcartloading = false;
+            state.getcart.getcartdata = [];
+            state.carts.cartdata = [];
+            state.carts.carterror = null;
+        },
         removeCartItems: (state, action) => {
             const removed = Array.isArray(action.payload) ? action.payload : [];
             state.getcart.requestId = null;
@@ -592,4 +599,4 @@ const AddtocartSlice = createSlice({
 });
 
 export default AddtocartSlice.reducer;
-export const { removeCartItems } = AddtocartSlice.actions;
+export const { clearCartItems, removeCartItems } = AddtocartSlice.actions;

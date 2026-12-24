@@ -1,6 +1,34 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import { getproductsbycategory, getproductsbysearch, handlegetallproducts, handlegetcategories, handlegetsingleproduct } from "../services/ProductApi";
 import { getUserFacingErrorMessage } from "../../utils/getUserFacingErrorMessage";
+import { cancelorder } from "./OrderSlice";
+
+const normalizeWeight = (value) => String(value || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+
+const decrementProductListStock = (list, orderItems) => {
+    if (!Array.isArray(list) || !Array.isArray(orderItems) || orderItems.length === 0) return;
+
+    for (const ordered of orderItems) {
+        const targetId = String(ordered?.productId || "");
+        const targetWeight = normalizeWeight(ordered?.weight || ordered?.unit);
+        const qty = Number(ordered?.quantity) || 0;
+        if (!targetId || qty <= 0) continue;
+
+        for (const product of list) {
+            if (!product || String(product._id || product.id || "") !== targetId) continue;
+            if (!Array.isArray(product.variants)) continue;
+
+            for (const variant of product.variants) {
+                if (!targetWeight || normalizeWeight(variant?.weight) === targetWeight) {
+                    const currentStock = Number(variant.stock ?? variant.stock_quantity ?? 0);
+                    const nextStock = Math.max(0, currentStock - qty);
+                    variant.stock = nextStock;
+                    variant.stock_quantity = nextStock;
+                }
+            }
+        }
+    }
+};
 
 
 // get all categories
@@ -121,6 +149,16 @@ const ProductSlice = createSlice({
             state.searchproducts.searchproderror = null;
             state.searchproducts.searchprodloading = false;
         },
+        reduceProductStock: (state, action) => {
+            const orderItems = Array.isArray(action.payload) ? action.payload : [];
+            decrementProductListStock(state.allproducts.allproductsdata, orderItems);
+            decrementProductListStock(state.products.productdata, orderItems);
+            decrementProductListStock(state.searchproducts.searchproddata, orderItems);
+            if (state.singleproduct.singleproductdata && !Array.isArray(state.singleproduct.singleproductdata)) {
+                decrementProductListStock([state.singleproduct.singleproductdata], orderItems);
+            }
+            state.allproducts.allproductsloaded = false;
+        },
     },
     extraReducers: (builder) => {
         builder
@@ -199,9 +237,12 @@ const ProductSlice = createSlice({
                 state.allproducts.allproductsloading = false;
                 state.allproducts.allproductserror = action.payload || "Failed to load products";
             })
+            .addCase(cancelorder.fulfilled, (state) => {
+                state.allproducts.allproductsloaded = false;
+            })
 
     }
 })
 
-export const { setSelectedCategory, clearSearchProducts } = ProductSlice.actions;
+export const { setSelectedCategory, clearSearchProducts, reduceProductStock } = ProductSlice.actions;
 export default ProductSlice.reducer;

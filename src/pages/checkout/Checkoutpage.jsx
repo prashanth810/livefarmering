@@ -2,9 +2,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { FiLock, FiPlus, FiMapPin } from "react-icons/fi";
-import { getcartitems, deleteproductfromcart, removeCartItems } from "../../redux/Slices/AddtocartSlice";
+import { getcartitems, clearCartItems } from "../../redux/Slices/AddtocartSlice";
 import { handlefetchprofileinfo } from "../../redux/Slices/AuthSlice";
-import { getsingleproduct } from "../../redux/Slices/ProductSlice";
+import { getsingleproduct, reduceProductStock } from "../../redux/Slices/ProductSlice";
 import { showErrorToast, showSuccessToast, showWarningToast } from "../../components/Toast";
 import AddressModal from "../../reusables/Addressmodal";
 import { MdEdit } from "react-icons/md";
@@ -334,61 +334,8 @@ const CheckoutPage = () => {
     const tax = Number((subtotal * TAX_RATE).toFixed(2));
     const total = Number((subtotal + shipping + tax).toFixed(2));
 
-    // Remove purchased lines from local state immediately, then persist removals via the cart API.
-    const clearPurchasedFromCart = async () => {
-        const purchasedCartItems = (Array.isArray(cartdata) ? cartdata : []).filter((cartItem) => {
-            const cartProductId = cartItem.productId && typeof cartItem.productId === "object"
-                ? cartItem.productId._id
-                : cartItem.productId;
-            const cartWeight = cartItem.weight ?? cartItem.unit ?? "";
-
-            return orderItems.some((orderedItem) =>
-                String(orderedItem.productId) === String(cartProductId) &&
-                normalizeWeight(orderedItem.unit) === normalizeWeight(cartWeight)
-            );
-        });
-
-        if (purchasedCartItems.length === 0) return;
-
-        dispatch(removeCartItems(purchasedCartItems.map((item) => ({
-            productId: item.productId && typeof item.productId === "object"
-                ? item.productId._id
-                : item.productId,
-            weight: item.weight ?? item.unit ?? "",
-        }))));
-
-        let failedDeletes = 0;
-        // Keep API deletes sequential so each request sees the latest server cart.
-        for (const item of purchasedCartItems) {
-            try {
-                await dispatch(
-                    deleteproductfromcart({
-                        productId: item.productId && typeof item.productId === "object"
-                            ? item.productId._id
-                            : item.productId,
-                        weight: item.weight ?? item.unit ?? "",
-                    })
-                ).unwrap();
-            } catch {
-                failedDeletes += 1;
-            }
-        }
-
-        if (failedDeletes > 0) {
-            showWarningToast(
-                `Your order was placed, but ${failedDeletes} cart item${failedDeletes === 1 ? " could" : "s could"} not be removed from your saved cart.`
-            );
-            return;
-        }
-
-        if (userId) {
-            try {
-                await dispatch(getcartitems(userId)).unwrap();
-            } catch {
-                showWarningToast("Your order was placed and your cart was cleared, but the remaining cart items could not be refreshed.");
-            }
-        }
-    };
+    // The order API clears the saved cart; only reset its local Redux copy here.
+    const clearPurchasedFromCart = () => dispatch(clearCartItems());
 
     const handlePlaceOrder = async () => {
         if (orderItems.length === 0) {
@@ -458,6 +405,15 @@ const CheckoutPage = () => {
             };
 
             await clearPurchasedFromCart();
+            dispatch(
+                reduceProductStock(
+                    orderItems.map((item) => ({
+                        productId: item.productId,
+                        weight: item.unit,
+                        quantity: item.quantity,
+                    }))
+                )
+            );
             navigate("/order-success", { replace: true, state: { orderSummary } });
         } catch (error) {
             // popup closed or payment not completed -> cancel the unpaid order

@@ -7,25 +7,26 @@ const createApiClient = (baseURL) => axios.create({
     },
 });
 
-// Each client reads the env var set in .env.production (committed) or Vercel dashboard.
-// The hardcoded strings are the real production URLs and act as a last-resort fallback.
-const authApi     = createApiClient(import.meta.env.VITE_AUTH_API_URL     || "https://ecommerce-authservice.onrender.com");
-const productApi  = createApiClient(import.meta.env.VITE_PRODUCT_API_URL  || "https://ecommerce-productservice.onrender.com");
-const categoryApi = createApiClient(import.meta.env.VITE_CATEGORY_API_URL || "https://ecommerce-productservice.onrender.com");
-const cartApi     = createApiClient(import.meta.env.VITE_CART_API_URL     || "https://ecommerce-cartservice.onrender.com");
-// Address service always points to its own dedicated Render service (never the payment service).
-const addressApi  = createApiClient(import.meta.env.VITE_ADDRESS_API_URL || "https://ecommerce-addressservice.onrender.com");
-const configuredPaymentUrl = String(import.meta.env.VITE_ORDER_API_URL || "").replace(/\/+$/, "");
-const paymentUrl = configuredPaymentUrl.includes("ecommerce-payment-yyb2")
-    ? configuredPaymentUrl
-    : "https://ecommerce-payment-yyb2.onrender.com";
+const serviceUrl = (configuredUrl, localUrl, productionUrl) =>
+    configuredUrl || (import.meta.env.DEV ? localUrl : productionUrl);
+
+const authApi     = createApiClient(serviceUrl(import.meta.env.VITE_AUTH_API_URL, "http://localhost:2000", "https://ecommerce-authservice.onrender.com"));
+const productApi  = createApiClient(serviceUrl(import.meta.env.VITE_PRODUCT_API_URL, "http://localhost:2001", "https://ecommerce-productservice.onrender.com"));
+const categoryApi = createApiClient(serviceUrl(import.meta.env.VITE_CATEGORY_API_URL, "http://localhost:2001", "https://ecommerce-productservice.onrender.com"));
+const cartApi     = createApiClient(serviceUrl(import.meta.env.VITE_CART_API_URL, "http://localhost:2002", "https://ecommerce-cartservice.onrender.com"));
+// The address service keeps its own API in both local and production environments.
+const addressApi  = createApiClient(serviceUrl(import.meta.env.VITE_ADDRESS_API_URL, "http://localhost:2003", "https://ecommerce-addressservice.onrender.com"));
+const configuredPaymentUrl = String(import.meta.env.VITE_ORDER_API_URL || "").trim().replace(/\/+$/, "");
 const deliveryApi = createApiClient(
-    import.meta.env.VITE_DELIVERY_API_URL || "https://ecommerce-deliveryservice.onrender.com"
+    serviceUrl(import.meta.env.VITE_DELIVERY_API_URL, "http://localhost:2006", "https://ecommerce-deliveryservice.onrender.com")
 );
 const isLiveProduction = typeof window !== "undefined"
     && window.location.hostname === "livefarmering.vercel.app";
+const paymentProductionUrl = "https://ecommerce-payment-yyb2.onrender.com";
 const orderApi = createApiClient(
-    isLiveProduction ? "https://ecommerce-payment-yyb2.onrender.com" : (paymentUrl || "https://ecommerce-payment-yyb2.onrender.com")
+    isLiveProduction
+        ? paymentProductionUrl
+        : configuredPaymentUrl || serviceUrl("", "http://localhost:2004", paymentProductionUrl)
 );
 
 
