@@ -2,7 +2,7 @@ import { FiSearch } from "react-icons/fi";
 
 export default function ListToolbar({ search, onSearch, placeholder = "Search...", filter, onFilter, options = [] }) {
     return (
-        <div className="mb-4 flex flex-wrap items-center gap-3">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <div className="relative w-full max-w-xs">
                 <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={15} />
                 <input

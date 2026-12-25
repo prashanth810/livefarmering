@@ -6,7 +6,7 @@ import VendorTopbar from "./VendorTopbar";
 import { fetchDashboard } from "../redux/slices/DashboardSlice";
 import "../vendor.css";
 
-export default function VendorLayout() {
+export default function VendorLayout({ vendor }) {
     const [menuOpen, setMenuOpen] = useState(false);
     const dispatch = useDispatch();
     const store = useStore();
@@ -22,7 +22,7 @@ export default function VendorLayout() {
             <VendorSidebar open={menuOpen} onClose={() => setMenuOpen(false)} />
 
             <div className="lg:pl-64">
-                <VendorTopbar onMenuClick={() => setMenuOpen(true)} />
+                <VendorTopbar vendor={vendor} onMenuClick={() => setMenuOpen(true)} />
                 <main className="p-4 sm:p-6 lg:p-8">
                     <Outlet />
                 </main>

@@ -9,6 +9,4 @@ export const NAV_ITEMS = [
     { label: "Reviews", to: "/vendor/reviews", icon: FiStar },
 ];
 
-export const VENDOR_PROFILE = { store: "Daily Fresh Store", role: "Vendor" };
-
 export const PRODUCT_CATEGORIES = ["Vegetables", "Fruits", "Dairy", "Bakery", "Pantry", "Meat & Seafood"];

@@ -6,7 +6,8 @@ export const ADMIN_API_URL =
 export const PAYMENT_API_URL =
     import.meta.env.VITE_PAYMENT_API_URL || "http://localhost:2004";
 export const AUTH_API_URL =
-    import.meta.env.VITE_AUTH_API_URL || "https://ecommerce-authservice.onrender.com";
+    import.meta.env.VITE_AUTH_API_URL
+    || (import.meta.env.DEV ? "http://localhost:2000" : "https://ecommerce-authservice.onrender.com");
 
 // When not "false", the admin screens run on local mock data (no backend needed)
 export const ADMIN_USE_MOCK = import.meta.env.VITE_ADMIN_USE_MOCK !== "false";
@@ -44,6 +45,7 @@ authAdminApi.interceptors.response.use(
     (error) => {
         if (error.response?.status === 401) {
             sessionStorage.removeItem("adminToken");
+            sessionStorage.removeItem("adminUser");
             window.location.href = "/admin-login";
         }
         return Promise.reject(error);
@@ -55,6 +57,7 @@ adminApi.interceptors.response.use(
     (error) => {
         if (error.response?.status === 401) {
             sessionStorage.removeItem("adminToken");
+            sessionStorage.removeItem("adminUser");
             window.location.href = "/admin-login";
         }
         return Promise.reject(error);

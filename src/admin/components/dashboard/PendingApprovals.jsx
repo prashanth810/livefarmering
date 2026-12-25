@@ -1,10 +1,8 @@
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import Card from "../common/Card";
 import ApprovalsTable from "./ApprovalsTable";
 
-export default function PendingApprovals({ rows, loading }) {
-    const navigate = useNavigate();
-
+export default function PendingApprovals({ rows, loading, updatingIds, onApprove, onReject }) {
     return (
         <Card
             title="Pending Vendor Approvals"
@@ -14,7 +12,13 @@ export default function PendingApprovals({ rows, loading }) {
                 </Link>
             }
         >
-            <ApprovalsTable rows={rows.slice(0, 3)} loading={loading} onReview={() => navigate("/admin/vendor-approvals")} />
+            <ApprovalsTable
+                rows={rows.slice(0, 3)}
+                loading={loading}
+                updatingIds={updatingIds}
+                onApprove={onApprove}
+                onReject={onReject}
+            />
         </Card>
     );
 }

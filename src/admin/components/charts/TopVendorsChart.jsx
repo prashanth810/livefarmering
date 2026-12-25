@@ -1,8 +1,26 @@
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { formatCompact, formatCurrency } from "../../utils/format";
 import { axisProps, CHART_COLORS, tooltipStyle } from "./chartTheme";
+import ChartEmptyState from "./ChartEmptyState";
 
-export default function TopVendorsChart({ data = [], height = 280 }) {
+export default function TopVendorsChart({ data = [], height = 280, loading = false, error = null }) {
+    const hasRevenue = data.some((item) => Number(item.revenue) > 0);
+    if (loading && data.length === 0) {
+        return <ChartEmptyState height={height} message="Loading vendor revenue..." />;
+    }
+    if (error) {
+        return <ChartEmptyState height={height} message={error} />;
+    }
+    if (!hasRevenue) {
+        return (
+            <ChartEmptyState
+                height={height}
+                metrics={[{ label: "Vendor revenue", value: formatCurrency(0) }]}
+                message="No vendor revenue for this date range."
+            />
+        );
+    }
+
     return (
         <div style={{ height }}>
             <ResponsiveContainer width="100%" height="100%">

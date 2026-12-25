@@ -1,8 +1,10 @@
 import { FiBell, FiChevronDown, FiMenu, FiSearch } from "react-icons/fi";
-import { VENDOR_PROFILE } from "../constants/navItems";
 import Avatar from "../components/common/Avatar";
 
-export default function VendorTopbar({ onMenuClick }) {
+export default function VendorTopbar({ vendor, onMenuClick }) {
+    const accountName = vendor?.name?.trim() || vendor?.store_name?.trim() || "Vendor Account";
+    const storeName = vendor?.store_name?.trim() || "Vendor";
+
     return (
         <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-slate-200 bg-white px-4 sm:px-6 lg:px-8">
             <button type="button" onClick={onMenuClick} aria-label="Open menu" className="rounded-lg p-2 text-slate-600 hover:bg-slate-100 lg:hidden">
@@ -27,10 +29,10 @@ export default function VendorTopbar({ onMenuClick }) {
                 <div className="hidden h-8 w-px bg-slate-200 sm:block" />
 
                 <button type="button" className="flex items-center gap-3 text-left">
-                    <Avatar name={VENDOR_PROFILE.store} size="md" />
+                    <Avatar name={accountName} size="md" />
                     <span className="hidden sm:block">
-                        <span className="block text-sm font-semibold leading-tight">{VENDOR_PROFILE.store}</span>
-                        <span className="block text-xs text-slate-400">{VENDOR_PROFILE.role}</span>
+                        <span className="block text-sm font-semibold leading-tight">{accountName}</span>
+                        <span className="block text-xs text-slate-400">{storeName}</span>
                     </span>
                     <FiChevronDown className="hidden text-slate-400 sm:block" size={16} />
                 </button>

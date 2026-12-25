@@ -48,6 +48,17 @@ export const LoginApi = async (data) => {
     };
 }
 
+// vendor login
+export const handlevendorlogin = async (data) => {
+    try {
+        return await authApi.post("/api/auth/v1/vendor/login", data);
+    }
+    catch (error) {
+        console.error("Vendor login failed:", error.response?.data || error.message);
+        throw error;
+    }
+}
+
 // send otp
 export const handlesendotp = async (data) => {
     try {

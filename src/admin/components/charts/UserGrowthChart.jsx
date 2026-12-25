@@ -1,8 +1,28 @@
 import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { formatCompact } from "../../utils/format";
 import { axisProps, CHART_COLORS, tooltipStyle } from "./chartTheme";
+import ChartEmptyState from "./ChartEmptyState";
 
-export default function UserGrowthChart({ data = [], height = 280 }) {
+export default function UserGrowthChart({ data = [], height = 280, loading = false, error = null }) {
+    if (loading && data.length === 0) {
+        return <ChartEmptyState height={height} message="Loading customer data..." />;
+    }
+    if (error) {
+        return <ChartEmptyState height={height} message={error} />;
+    }
+    if (data.length === 0) {
+        return (
+            <ChartEmptyState
+                height={height}
+                metrics={[
+                    { label: "New users", value: "0" },
+                    { label: "Returning users", value: "0" },
+                ]}
+                message="No customer activity for this date range."
+            />
+        );
+    }
+
     return (
         <div style={{ height }}>
             <ResponsiveContainer width="100%" height="100%">
