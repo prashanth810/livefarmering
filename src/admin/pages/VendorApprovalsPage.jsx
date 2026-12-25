@@ -10,7 +10,7 @@ import { decideApproval, fetchApprovals } from "../redux/slices/ApprovalsSlice";
 
 export default function VendorApprovalsPage() {
     const dispatch = useDispatch();
-    const { list, loading, error } = useSelector((s) => s.approvals);
+    const { list, loading, error, updatingIds } = useSelector((s) => s.approvals);
     const [search, setSearch] = useState("");
     const [status, setStatus] = useState("All");
 
@@ -33,7 +33,7 @@ export default function VendorApprovalsPage() {
 
     return (
         <>
-            <PageHeader title="Vendor Approvals" subtitle="Review new shop applications and verify their documents." />
+            <PageHeader title="Vendor Approvals" subtitle="Review vendor applications and approve or reject account access." />
             <ErrorBanner message={error} onRetry={() => dispatch(fetchApprovals())} />
             <Card>
                 <ListToolbar
@@ -47,6 +47,7 @@ export default function VendorApprovalsPage() {
                 <ApprovalsTable
                     rows={rows}
                     loading={loading}
+                    updatingIds={updatingIds}
                     pageSize={6}
                     onApprove={(r) => decide(r, "Approved")}
                     onReject={(r) => decide(r, "Rejected")}

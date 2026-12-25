@@ -16,6 +16,8 @@ export default function VendorSidebar({ open, onClose }) {
 
     const handleLogout = () => {
         sessionStorage.removeItem("token");
+        sessionStorage.removeItem("user");
+        sessionStorage.removeItem("vendorSession");
         navigate("/vendor-login", { replace: true });
     };
 

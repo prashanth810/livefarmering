@@ -47,8 +47,11 @@ const attachInterceptors = (api) => {
     api.interceptors.response.use(
         (response) => response,
         (error) => {
-            if (error.response?.status === 401) {
+            const isLoginRequest = error.config?.url?.split("?")[0].endsWith("/login");
+
+            if (error.response?.status === 401 && !isLoginRequest) {
                 sessionStorage.removeItem("token");
+                sessionStorage.removeItem("vendorSession");
                 window.location.href = "/login";
             }
 

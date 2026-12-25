@@ -1,8 +1,9 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
     FiArrowLeft,
     FiArrowRight,
+    FiClock,
     FiChevronDown,
     FiPercent,
     FiTrendingUp,
@@ -53,6 +54,7 @@ const VendorRegister = () => {
         email: "",
         password: "",
     });
+    const [submittedApplication, setSubmittedApplication] = useState(null);
 
     const handleChange = (field) => (e) =>
         setForm((prev) => ({ ...prev, [field]: e.target.value }));
@@ -74,13 +76,61 @@ const VendorRegister = () => {
         const result = await dispatch(vendorregister(vendorData));
 
         if (vendorregister.fulfilled.match(result)) {
-            showSuccessToast("Vendor account created successfully");
-            navigate("/");
+            setSubmittedApplication({
+                storeName: result.payload?.data?.store_name || vendorData.store_name,
+                email: result.payload?.data?.email || vendorData.email,
+            });
+            showSuccessToast("Vendor application submitted for review");
         } else {
             startCooldown(result.payload);
             showErrorToast(result.payload || "Registration failed");
         }
     };
+
+    if (submittedApplication) {
+        return (
+            <main className="flex min-h-screen items-center justify-center bg-gradient-to-b from-amber-50 to-white px-5 py-12">
+                <section
+                    aria-labelledby="vendor-application-title"
+                    className="w-full max-w-xl border border-amber-100 bg-white px-6 py-10 text-center shadow-xl shadow-amber-900/5 sm:px-10"
+                >
+                    <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-amber-100 text-amber-700">
+                        <FiClock aria-hidden="true" size={30} />
+                    </div>
+                    <span className="mt-6 inline-flex rounded-full bg-amber-100 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-amber-800">
+                        Pending admin approval
+                    </span>
+                    <h1 id="vendor-application-title" className="mt-4 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+                        Your application is submitted
+                    </h1>
+                    <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-slate-600">
+                        Thanks for applying to sell with Freshies. Our admin team will review your store details. You can sign in to the vendor portal once your account is approved.
+                    </p>
+                    <div className="mt-6 border border-slate-200 bg-slate-50 px-4 py-3 text-left text-sm">
+                        <p className="font-semibold text-slate-800">{submittedApplication.storeName}</p>
+                        <p className="mt-1 text-slate-500">{submittedApplication.email}</p>
+                    </div>
+                    <p className="mt-4 text-xs leading-5 text-slate-500">
+                        Please allow 24–48 hours for review. After approval, you can sign in to access your vendor portal.
+                    </p>
+                    <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+                        <Link
+                            to="/vendor-login"
+                            className="inline-flex min-h-11 items-center justify-center bg-emerald-700 px-5 text-sm font-semibold text-white transition hover:bg-emerald-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
+                        >
+                            Go to vendor login
+                        </Link>
+                        <Link
+                            to="/"
+                            className="inline-flex min-h-11 items-center justify-center border border-slate-200 px-5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
+                        >
+                            Back to Freshies
+                        </Link>
+                    </div>
+                </section>
+            </main>
+        );
+    }
 
     return (
         <div className="h-screen w-full flex bg-white overflow-hidden">

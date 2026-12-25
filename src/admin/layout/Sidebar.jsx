@@ -13,6 +13,7 @@ export default function Sidebar({ open, onClose }) {
 
     const handleLogout = () => {
         sessionStorage.removeItem("adminToken");
+        sessionStorage.removeItem("adminUser");
         navigate("/admin-login", { replace: true });
     };
 

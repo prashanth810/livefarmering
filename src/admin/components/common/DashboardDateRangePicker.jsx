@@ -31,13 +31,19 @@ const formatDate = (value) => {
     }).format(new Date(year, month - 1, day));
 };
 
-export default function DashboardDateRangePicker({ from, to, preset, onApply }) {
+export default function DashboardDateRangePicker({
+    from,
+    to,
+    preset,
+    onApply,
+    presets = PRESETS,
+}) {
     const [isOpen, setIsOpen] = useState(false);
     const [draftFrom, setDraftFrom] = useState(from);
     const [draftTo, setDraftTo] = useState(to);
     const [draftPreset, setDraftPreset] = useState(preset);
 
-    const appliedPreset = PRESETS.find((item) => item.value === preset);
+    const appliedPreset = presets.find((item) => item.value === preset);
     const buttonLabel = appliedPreset
         ? appliedPreset.label
         : `${formatDate(from)} – ${formatDate(to)}`;
@@ -95,7 +101,7 @@ export default function DashboardDateRangePicker({ from, to, preset, onApply }) 
                     <p className="text-sm font-semibold text-slate-900">Select date range</p>
 
                     <div className="mt-3 flex gap-2">
-                        {PRESETS.map((item) => (
+                        {presets.map((item) => (
                             <button
                                 key={item.value}
                                 type="button"

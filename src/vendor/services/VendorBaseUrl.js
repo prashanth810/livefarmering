@@ -25,6 +25,8 @@ vendorApi.interceptors.response.use(
     (error) => {
         if (error.response?.status === 401) {
             sessionStorage.removeItem("token");
+            sessionStorage.removeItem("user");
+            sessionStorage.removeItem("vendorSession");
             window.location.href = "/vendor-login";
         }
         return Promise.reject(error);

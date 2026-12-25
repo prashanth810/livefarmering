@@ -1,11 +1,23 @@
 import { FiBell, FiChevronDown, FiMenu, FiSearch } from "react-icons/fi";
-import { ADMIN_PROFILE } from "../constants/navItems";
+
+const getAdminProfile = () => {
+    try {
+        return JSON.parse(sessionStorage.getItem("adminUser") || "null");
+    } catch {
+        return null;
+    }
+};
 
 export default function Topbar({ onMenuClick }) {
-    const initials = ADMIN_PROFILE.name
-        .split(" ")
-        .map((n) => n[0])
-        .join("");
+    const profile = getAdminProfile();
+    const name = profile?.name?.trim() || profile?.email?.split("@")[0] || "Admin";
+    const role = profile?.role === "admin" ? "Administrator" : profile?.role || "Admin";
+    const initials = name
+        .split(/\s+/)
+        .slice(0, 2)
+        .map((part) => part[0])
+        .join("")
+        .toUpperCase();
 
     return (
         <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-slate-200 bg-white px-4 sm:px-6 lg:px-8">
@@ -42,8 +54,8 @@ export default function Topbar({ onMenuClick }) {
                         {initials}
                     </span>
                     <span className="hidden sm:block">
-                        <span className="block text-sm font-semibold leading-tight">{ADMIN_PROFILE.name}</span>
-                        <span className="block text-xs text-slate-400">{ADMIN_PROFILE.role}</span>
+                        <span className="block text-sm font-semibold leading-tight">{name}</span>
+                        <span className="block text-xs text-slate-400">{role}</span>
                     </span>
                     <FiChevronDown className="hidden text-slate-400 sm:block" size={16} />
                 </button>

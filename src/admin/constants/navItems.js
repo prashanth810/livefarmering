@@ -23,4 +23,3 @@ export const NAV_SECTIONS = [
     },
 ];
 
-export const ADMIN_PROFILE = { name: "Sarah Jenkins", role: "Super Admin" };

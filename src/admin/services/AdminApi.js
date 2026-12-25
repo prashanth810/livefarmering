@@ -7,6 +7,7 @@ import {
     mockUsers,
 } from "../constants/mockData";
 const base = "/api/auth/v1";
+const useMockApprovals = import.meta.env.VITE_ADMIN_USE_MOCK === "true";
 
 // Returns data in the same shape axios does: { data: { data } }
 const mock = (data, ms = 350) =>
@@ -29,6 +30,36 @@ export const getWeeklyRevenue = () =>
         baseURL: PAYMENT_API_URL,
     });
 
+export const getPaymentAnalytics = (period) =>
+    adminApi.get("/api/auth/v5/payment/analytics", {
+        baseURL: PAYMENT_API_URL,
+        params: period,
+    });
+
+export const getRevenueOrdersAnalytics = (period) =>
+    adminApi.get("/api/auth/v5/payment/analytics/revenue-orders", {
+        baseURL: PAYMENT_API_URL,
+        params: period,
+    });
+
+export const getCustomerGrowthAnalytics = (period) =>
+    adminApi.get("/api/auth/v5/payment/analytics/customer-growth", {
+        baseURL: PAYMENT_API_URL,
+        params: period,
+    });
+
+export const getCategorySalesAnalytics = (period) =>
+    adminApi.get("/api/auth/v5/payment/analytics/category-sales", {
+        baseURL: PAYMENT_API_URL,
+        params: period,
+    });
+
+export const getTopVendorsAnalytics = (period) =>
+    adminApi.get("/api/auth/v5/payment/analytics/top-vendors", {
+        baseURL: PAYMENT_API_URL,
+        params: period,
+    });
+
 export const getAnalytics = (range = "30d") =>
     ADMIN_USE_MOCK ? mock(mockAnalytics) : adminApi.get(`${base}/analytics`, { params: { range } });
 
@@ -40,10 +71,12 @@ export const getVendors = ({ status = "All", page = 1, ...params } = {}) =>
 
 // ---- vendor approvals ----
 export const getApprovals = () =>
-    ADMIN_USE_MOCK ? mock(mockApprovals) : adminApi.get(`${base}/vendors/approvals`);
+    useMockApprovals ? mock(mockApprovals) : authAdminApi.get(`${base}/vendors/approvals`);
 
 export const patchApproval = ({ id, status }) =>
-    ADMIN_USE_MOCK ? mock({ id, status }, 250) : adminApi.patch(`${base}/vendors/approvals/${id}`, { status });
+    useMockApprovals
+        ? mock({ id, status }, 250)
+        : authAdminApi.patch(`${base}/vendors/approvals/${encodeURIComponent(id)}`, { status });
 
 // ---- products ----
 export const getProducts = () =>

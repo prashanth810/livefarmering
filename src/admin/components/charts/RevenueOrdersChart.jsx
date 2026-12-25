@@ -1,8 +1,28 @@
 import { Bar, CartesianGrid, ComposedChart, Legend, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { formatCompact } from "../../utils/format";
+import { formatCompact, formatCurrency } from "../../utils/format";
 import { axisProps, CHART_COLORS, tooltipStyle } from "./chartTheme";
+import ChartEmptyState from "./ChartEmptyState";
 
-export default function RevenueOrdersChart({ data = [], height = 300 }) {
+export default function RevenueOrdersChart({ data = [], height = 300, loading = false, error = null }) {
+    if (loading && data.length === 0) {
+        return <ChartEmptyState height={height} message="Loading revenue and order data..." />;
+    }
+    if (error) {
+        return <ChartEmptyState height={height} message={error} />;
+    }
+    if (data.length === 0) {
+        return (
+            <ChartEmptyState
+                height={height}
+                metrics={[
+                    { label: "Revenue", value: formatCurrency(0) },
+                    { label: "Orders", value: "0" },
+                ]}
+                message="No revenue or orders for this date range."
+            />
+        );
+    }
+
     return (
         <div style={{ height }}>
             <ResponsiveContainer width="100%" height="100%">

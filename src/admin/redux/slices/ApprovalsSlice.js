@@ -12,10 +12,20 @@ export const fetchApprovals = createAsyncThunk("admin/approvals/fetch", async (_
 });
 
 // status: "Approved" | "Rejected"
-export const decideApproval = createAsyncThunk("admin/approvals/decide", async (payload, { rejectWithValue }) => {
+export const decideApproval = createAsyncThunk("admin/approvals/decide", async (payload, { getState, rejectWithValue }) => {
+    const id = String(payload.id);
+    const matchingVendor = getState().approvals.list.some((vendor) => String(vendor.id) === id);
+    if (!matchingVendor) {
+        return rejectWithValue("This vendor application is no longer in the list. Refresh and try again.");
+    }
+
     try {
         const res = await patchApproval(payload);
-        return res.data.data;
+        const approval = res.data.data;
+        if (String(approval?.id) !== id) {
+            return rejectWithValue("The approval response did not match the selected vendor.");
+        }
+        return { id, approval };
     } catch (error) {
         return rejectWithValue(getErrorMessage(error));
     }
@@ -23,7 +33,7 @@ export const decideApproval = createAsyncThunk("admin/approvals/decide", async (
 
 const ApprovalsSlice = createSlice({
     name: "adminApprovals",
-    initialState: { list: [], loading: false, error: null },
+    initialState: { list: [], loading: false, error: null, updatingIds: [] },
     reducers: {},
     extraReducers: (builder) => {
         builder
@@ -39,9 +49,19 @@ const ApprovalsSlice = createSlice({
                 state.loading = false;
                 state.error = action.payload;
             })
+            .addCase(decideApproval.pending, (state, action) => {
+                const id = String(action.meta.arg.id);
+                if (!state.updatingIds.includes(id)) state.updatingIds.push(id);
+            })
             .addCase(decideApproval.fulfilled, (state, action) => {
-                const row = state.list.find((a) => a.id === action.payload.id);
-                if (row) row.status = action.payload.status;
+                const id = String(action.meta.arg.id);
+                const row = state.list.find((vendor) => String(vendor.id) === id);
+                if (row) Object.assign(row, action.payload.approval);
+                state.updatingIds = state.updatingIds.filter((updatingId) => updatingId !== id);
+            })
+            .addCase(decideApproval.rejected, (state, action) => {
+                const id = String(action.meta.arg.id);
+                state.updatingIds = state.updatingIds.filter((updatingId) => updatingId !== id);
             });
     },
 });

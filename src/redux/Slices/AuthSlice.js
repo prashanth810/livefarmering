@@ -245,6 +245,10 @@ const AuthSlice = createSlice({
             state.login.logindata = {};
             state.profile.profiledata = null;
             sessionStorage.removeItem("token");
+            sessionStorage.removeItem("user");
+            sessionStorage.removeItem("vendorSession");
+            sessionStorage.removeItem("adminToken");
+            sessionStorage.removeItem("adminUser");
         },
         // reset OTP register errors so modal can be reopened cleanly
         clearRegisterOtpErrors: (state) => {
@@ -308,12 +312,21 @@ const AuthSlice = createSlice({
             .addCase(handleLogin.fulfilled, (state, action) => {
                 state.login.loginloading = false;
                 state.login.logindata = action.payload.data;
+                sessionStorage.removeItem("vendorSession");
                 if (action.meta.arg?.role === "admin") {
                     state.login.token = null;
                     sessionStorage.setItem("adminToken", action.payload.token);
+                    const admin = action.payload.data || {};
+                    sessionStorage.setItem("adminUser", JSON.stringify({
+                        name: admin.name || "",
+                        role: admin.role || "admin",
+                        email: admin.email || "",
+                    }));
                 } else {
                     state.login.token = action.payload.token;
                     sessionStorage.setItem("token", action.payload.token);
+                    sessionStorage.removeItem("adminToken");
+                    sessionStorage.removeItem("adminUser");
                 }
             })
             .addCase(handleLogin.rejected, (state, action) => {
@@ -424,6 +437,10 @@ const AuthSlice = createSlice({
                 state.register.token = null;
                 state.register.registerdata = {};
                 sessionStorage.removeItem("token");
+                sessionStorage.removeItem("user");
+                sessionStorage.removeItem("vendorSession");
+                sessionStorage.removeItem("adminToken");
+                sessionStorage.removeItem("adminUser");
             })
             .addCase(logoutapi.rejected, (state, action) => {
                 state.login.loginloading = false;
@@ -461,6 +478,10 @@ const AuthSlice = createSlice({
                 state.register.token = null;
                 state.register.registerdata = {};
                 sessionStorage.removeItem("token");
+                sessionStorage.removeItem("user");
+                sessionStorage.removeItem("vendorSession");
+                sessionStorage.removeItem("adminToken");
+                sessionStorage.removeItem("adminUser");
             })
             .addCase(deleteaccount.rejected, (state, action) => {
                 state.deleteaccount.deleteaccountloading = false;
